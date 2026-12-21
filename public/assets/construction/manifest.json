@@ -1,0 +1,23 @@
+{
+  "project": "Khan Constructions",
+  "purpose": "Scroll-controlled construction time-lapse image sequence for a premium, Apple-inspired website",
+  "sourceVideo": "Building_construction_time-lapse\u2026-clip-1_1009b486.mp4",
+  "originalResolution": "1280 x 720",
+  "originalWidth": 1280,
+  "originalHeight": 720,
+  "originalFrameRate": "24 fps",
+  "videoDuration": "10.027 s",
+  "sourceFrameCount": 240,
+  "totalFrames": 240,
+  "imageFormat": "WebP (lossy)",
+  "webpQuality": 90,
+  "webpCompressionLevel": 6,
+  "imageFilenamePattern": "frame_%04d.webp",
+  "firstFrame": "frame_0001.webp",
+  "lastFrame": "frame_0240.webp",
+  "frameNumbering": "1-based, zero-padded to 4 digits, fully sequential",
+  "totalSequenceSize": "26.84 MB",
+  "totalSequenceBytes": 28140516,
+  "averageFrameSize": "114.50 KB",
+  "generatedOn": "2026-12-21"
+}
