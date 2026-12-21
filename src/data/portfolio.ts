@@ -1,3 +1,5 @@
+import { assetUrl } from '../lib/assetUrl';
+
 export type PortfolioCategory = 'all' | 'completed' | 'execution' | 'elevations';
 
 export interface PortfolioItem {
@@ -35,7 +37,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: 'Completed',
     caption:
       'Brown and ivory exterior facade with glass balconies and landscaped compound wall.',
-    src: '/assets/portfolio/completed-apartment-building.jpg',
+    src: assetUrl('assets/portfolio/completed-apartment-building.jpg'),
     alt: 'Completed multi-storey residential apartment building with brown and ivory elevation and glass balconies',
     objectPosition: 'object-center',
   },
@@ -46,7 +48,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: 'Completed',
     caption:
       'Bronze-taupe framed columns, natural stone cladding, steel railings, and recessed lighting.',
-    src: '/assets/portfolio/completed-modern-duplex.jpg',
+    src: assetUrl('assets/portfolio/completed-modern-duplex.jpg'),
     alt: 'Completed two-storey modern residence with taupe architectural framing, stone cladding, and steel railings',
     objectPosition: 'object-[50%_28%]',
   },
@@ -59,7 +61,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: 'On-Site',
     caption:
       'RCC structure with textured grey exterior plaster coat, ventilation jaali detailing, and compound wall.',
-    src: '/assets/portfolio/completed-plastered-residence.jpg',
+    src: assetUrl('assets/portfolio/completed-plastered-residence.jpg'),
     alt: 'Multi-storey residential building after exterior grey plastering with perforated architectural blockwork',
     objectPosition: 'object-[50%_26%]',
   },
@@ -70,7 +72,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: 'On-Site',
     caption:
       'Four-level reinforced concrete column-and-slab framework with brickwork infill and upper-slab shuttering.',
-    src: '/assets/portfolio/site-rcc-multistorey.jpg',
+    src: assetUrl('assets/portfolio/site-rcc-multistorey.jpg'),
     alt: 'Multi-storey reinforced concrete framework with lower-floor brickwork and top-floor timber shuttering',
     objectPosition: 'object-[50%_30%]',
   },
@@ -81,7 +83,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: 'On-Site',
     caption:
       'Brick infill, RCC floor bands, jaali openings, and perimeter scaffolding prior to plastering.',
-    src: '/assets/portfolio/site-brickwork-scaffolding.jpg',
+    src: assetUrl('assets/portfolio/site-brickwork-scaffolding.jpg'),
     alt: 'Multi-storey brick masonry building surrounded by bamboo scaffolding during construction',
     objectPosition: 'object-center',
   },
@@ -92,7 +94,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: 'On-Site',
     caption:
       'Two-storey residential front elevation during external plastering and balcony pergola framing.',
-    src: '/assets/portfolio/site-exterior-plastering.jpg',
+    src: assetUrl('assets/portfolio/site-exterior-plastering.jpg'),
     alt: 'Two-storey residential structure during exterior plastering with construction crew on site',
     objectPosition: 'object-center',
   },
@@ -103,7 +105,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: 'On-Site',
     caption:
       'Plumb red-brick partition and boundary walls framed cleanly between cast RCC columns.',
-    src: '/assets/portfolio/site-brick-masonry-team.jpg',
+    src: assetUrl('assets/portfolio/site-brick-masonry-team.jpg'),
     alt: 'Masons laying red brick wall between reinforced concrete columns on an active construction site',
     objectPosition: 'object-[50%_30%]',
   },
@@ -114,7 +116,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: 'On-Site',
     caption:
       'Wave-textured plaster panels, window grilles, rooftop pergola ribs, and vertical balcony louvers.',
-    src: '/assets/portfolio/site-louver-plaster-finish.jpg',
+    src: assetUrl('assets/portfolio/site-louver-plaster-finish.jpg'),
     alt: 'Multi-storey building facade with textured exterior plaster, window grilles, and vertical metal louvers',
     objectPosition: 'object-[50%_30%]',
   },
@@ -125,7 +127,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: 'On-Site',
     caption:
       'Multi-storey residential brick masonry with external scaffolding and compound wall foundation.',
-    src: '/assets/portfolio/site-dusk-brickwork.jpg',
+    src: assetUrl('assets/portfolio/site-dusk-brickwork.jpg'),
     alt: 'Multi-storey brick building with scaffolding and compound wall photographed at dusk',
     objectPosition: 'object-[50%_40%]',
   },
@@ -138,7 +140,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: '3D Design',
     caption:
       'Cantilevered timber-tone pergola roof, corner glazing, and white terrace balustrade.',
-    src: '/assets/portfolio/elevation-villa-pergola.jpg',
+    src: assetUrl('assets/portfolio/elevation-villa-pergola.jpg'),
     alt: '3D architectural elevation render of a modern two-storey villa with pergola terrace',
     objectPosition: 'object-center',
   },
@@ -149,7 +151,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: '3D Design',
     caption:
       'Framed white balconies, brick-textured recesses, vertical louver shaft, and ground-level parking.',
-    src: '/assets/portfolio/elevation-multi-unit.jpg',
+    src: assetUrl('assets/portfolio/elevation-multi-unit.jpg'),
     alt: '3D architectural elevation render of a modern multi-unit residential building with parking',
     objectPosition: 'object-center',
   },
@@ -160,7 +162,7 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     badgeLabel: '3D Design',
     caption:
       'Stacked stone cladding accents, dark charcoal balcony frames, glass railings, and stilt parking.',
-    src: '/assets/portfolio/elevation-three-storey.jpg',
+    src: assetUrl('assets/portfolio/elevation-three-storey.jpg'),
     alt: '3D architectural elevation render of a contemporary three-storey residential building with stone accents',
     objectPosition: 'object-[50%_38%]',
   },
