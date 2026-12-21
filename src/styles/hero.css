@@ -30,11 +30,15 @@
     );
 }
 
-/* Soft edge vignette around the contained mobile/tablet canvas stage so no hard letterbox bar shows */
+/* Subtle vertical edge feather around compact mobile canvas stage while keeping center sharp */
 .kc-canvas-stage-blend {
-  background:
-    linear-gradient(180deg, #0d0e12 0%, rgba(13, 14, 18, 0) 14%, rgba(13, 14, 18, 0) 86%, #0d0e12 100%),
-    linear-gradient(90deg, #0d0e12 0%, rgba(13, 14, 18, 0) 6%, rgba(13, 14, 18, 0) 94%, #0d0e12 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(13, 14, 18, 0.42) 0%,
+    rgba(13, 14, 18, 0) 10%,
+    rgba(13, 14, 18, 0) 88%,
+    rgba(13, 14, 18, 0.85) 100%
+  );
 }
 
 /* Story stage GPU transition */
@@ -165,6 +169,6 @@
 
 @media (max-width: 767px) {
   .kc-hero-viewport {
-    min-height: 600px;
+    min-height: 560px;
   }
 }

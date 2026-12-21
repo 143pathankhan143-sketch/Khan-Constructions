@@ -134,13 +134,16 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                 </div>
 
                 <div className="mt-6 flex items-center justify-between border-t border-[#303238]/70 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => onInquireService(service.title)}
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onInquireService(service.title);
+                    }}
                     className="cursor-pointer text-[12px] font-medium text-[#D5AF79] transition-colors hover:text-[#F4F1EB]"
                   >
                     Request Inquiry
-                  </button>
+                  </a>
                   <a
                     href={waHref}
                     target="_blank"

@@ -51,7 +51,8 @@ export const Header: React.FC<HeaderProps> = ({
     };
   }, [mobileOpen]);
 
-  const handleItemClick = (item: NavItem) => {
+  const handleItemClick = (event: React.MouseEvent<HTMLAnchorElement>, item: NavItem) => {
+    event.preventDefault();
     setMobileOpen(false);
     onNavigate(item);
   };
@@ -68,10 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
         <a
           href="#hero"
           aria-label="Khan Constructions Home"
-          onClick={(e) => {
-            e.preventDefault();
-            handleItemClick(NAV_ITEMS[0]);
-          }}
+          onClick={(e) => handleItemClick(e, NAV_ITEMS[0])}
           className="inline-flex items-center rounded-[2px] py-1"
         >
           <span className="hidden sm:inline-flex">
@@ -82,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </a>
 
-        {/* Desktop navigation */}
+        {/* Desktop navigation — real crawlable anchor elements */}
         <nav
           aria-label="Primary Navigation"
           className="hidden lg:flex items-center gap-7 xl:gap-9"
@@ -90,10 +88,10 @@ export const Header: React.FC<HeaderProps> = ({
           {NAV_ITEMS.map((item) => {
             const isActive = activeNavId === item.id;
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
-                onClick={() => handleItemClick(item)}
+                href={item.href}
+                onClick={(e) => handleItemClick(e, item)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative cursor-pointer py-2 text-[14px] font-medium tracking-[0.015em] transition-colors duration-200 ${
                   isActive
@@ -108,16 +106,17 @@ export const Header: React.FC<HeaderProps> = ({
                     isActive ? 'opacity-100' : 'opacity-0'
                   }`}
                 />
-              </button>
+              </a>
             );
           })}
         </nav>
 
         {/* Desktop CTA + Mobile menu button */}
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => {
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
               setMobileOpen(false);
               onDiscussProject();
             }}
@@ -125,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <span>Discuss Your Project</span>
             <ArrowUpRight className="h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
-          </button>
+          </a>
 
           <button
             type="button"
@@ -156,23 +155,24 @@ export const Header: React.FC<HeaderProps> = ({
               const isActive = activeNavId === item.id;
               return (
                 <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => handleItemClick(item)}
+                  <a
+                    href={item.href}
+                    onClick={(e) => handleItemClick(e, item)}
                     className={`flex w-full cursor-pointer items-center justify-between py-3.5 text-left text-[15px] font-medium transition-colors ${
                       isActive ? 'text-[#D5AF79]' : 'text-[#F4F1EB]'
                     }`}
                   >
                     <span>{item.label}</span>
-                  </button>
+                  </a>
                 </li>
               );
             })}
           </ul>
           <div className="mt-5 space-y-2.5">
-            <button
-              type="button"
-              onClick={() => {
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
                 setMobileOpen(false);
                 onDiscussProject();
               }}
@@ -180,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <span>Discuss Your Project</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </a>
 
             <div className="grid grid-cols-2 gap-2.5">
               <a

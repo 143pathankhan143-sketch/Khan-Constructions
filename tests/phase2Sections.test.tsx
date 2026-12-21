@@ -7,16 +7,19 @@ import { ProjectsShowcaseSection } from '../src/sections/ProjectsShowcaseSection
 import { ServicesSection } from '../src/sections/ServicesSection';
 
 describe('ServicesSection', () => {
-  it('renders all 20 verified services and filters accurately by category', () => {
+  it('renders all 26 owner-provided capabilities and filters accurately by category', () => {
     const onInquire = vi.fn();
     render(<ServicesSection reducedMotion={true} onInquireService={onInquire} />);
 
-    expect(SERVICES).toHaveLength(20);
+    expect(SERVICES).toHaveLength(26);
     const panel = screen.getByRole('tabpanel');
-    expect(within(panel).getAllByRole('article')).toHaveLength(20);
+    expect(within(panel).getAllByRole('article')).toHaveLength(26);
 
-    fireEvent.click(screen.getByRole('tab', { name: /Construction & Finishing/i }));
-    expect(within(panel).getAllByRole('article')).toHaveLength(8);
+    fireEvent.click(screen.getByRole('tab', { name: /Structural & Building/i }));
+    expect(within(panel).getAllByRole('article')).toHaveLength(7);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Finishing & Interiors/i }));
+    expect(within(panel).getAllByRole('article')).toHaveLength(7);
 
     fireEvent.click(screen.getByRole('tab', { name: /Planning & Estimation/i }));
     expect(within(panel).getAllByRole('article')).toHaveLength(5);
@@ -24,8 +27,8 @@ describe('ServicesSection', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Site & Quality Control/i }));
     expect(within(panel).getAllByRole('article')).toHaveLength(7);
 
-    const requestBtns = within(panel).getAllByRole('button', { name: /Request Inquiry/i });
-    fireEvent.click(requestBtns[0]);
+    const requestLinks = within(panel).getAllByRole('link', { name: /Request Inquiry/i });
+    fireEvent.click(requestLinks[0]);
     expect(onInquire).toHaveBeenCalledTimes(1);
   });
 });
@@ -41,16 +44,16 @@ describe('ProjectsShowcaseSection', () => {
     expect(screen.getByText('500+')).toBeVisible();
 
     const panel = screen.getByRole('tabpanel');
-    expect(within(panel).getAllByRole('button')).toHaveLength(12);
+    expect(within(panel).getAllByRole('article')).toHaveLength(12);
 
     fireEvent.click(screen.getByRole('tab', { name: /Completed Buildings/i }));
-    expect(within(panel).getAllByRole('button')).toHaveLength(2);
+    expect(within(panel).getAllByRole('article')).toHaveLength(2);
 
     fireEvent.click(screen.getByRole('tab', { name: /On-Site Execution/i }));
-    expect(within(panel).getAllByRole('button')).toHaveLength(7);
+    expect(within(panel).getAllByRole('article')).toHaveLength(7);
 
     fireEvent.click(screen.getByRole('tab', { name: /3D Elevation Designs/i }));
-    expect(within(panel).getAllByRole('button')).toHaveLength(3);
+    expect(within(panel).getAllByRole('article')).toHaveLength(3);
 
     fireEvent.click(
       screen.getByRole('button', { name: /Modern Villa with Pergola Terrace/i }),

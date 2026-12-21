@@ -34,7 +34,7 @@ export class CanvasRenderer {
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.options = {
       maxDprDesktop: options?.maxDprDesktop ?? 2,
-      maxDprMobile: options?.maxDprMobile ?? 1.5,
+      maxDprMobile: options?.maxDprMobile ?? 2,
       mobileBreakpoint: options?.mobileBreakpoint ?? 768,
       coverThreshold: options?.coverThreshold ?? 1.25,
       focalX: options?.focalX ?? 0.72,

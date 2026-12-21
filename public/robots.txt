@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/sitemap.xml

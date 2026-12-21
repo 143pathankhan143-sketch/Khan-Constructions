@@ -105,6 +105,14 @@ Note: Chromium/Playwright browser binary remains unavailable in this sandbox env
 | Vitest unit & component tests | `npm test` | **PASS** (`6` files, `27` tests passed in `5.80s`) |
 | Production build | `npm run build` | **PASS** (built in `3.40s`; CSS `75.00 kB` gzip `24.11 kB`, JS `461.72 kB` gzip `149.44 kB`) |
 
+## 10. SiteSpeak AI Audit Optimization — SSG Prerendering, Technical SEO & Mobile Polish (`2026-12-21`)
+- **Build-Time Static Prerendering (SSG) & Hydration:** Added `src/entry-server.tsx` (`renderToString`), `scripts/prerender.mjs` (validates exactly 1 `<h1>`, readable plain text >= 1,000 chars, required business facts, strips duplicate hoisted `<link rel="preload">`), and `hydrateRoot` in `src/main.tsx`. Production `dist/index.html` now ships `138.4 KB` (`10,317` readable text characters) BEFORE JavaScript runs.
+- **SSR Hydration Safety:** Made `useReducedMotion`, `useScrollReveal` (defaults visible `true` so zero sections are hidden in SSR or no-JS), `HeroSection` (single deterministic `<h1>`), `assetUrl`, and footer copyright year (`2026`) SSR-deterministic.
+- **Technical SEO & AI Readiness:** Exact title (`Khan Constructions | Construction Contractor in Latur`), meta description, canonical URL (`https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/`), non-duplicative OG/Twitter tags, `public/favicon.svg`, `public/sitemap.xml`, `public/robots.txt` (`Sitemap:` directive), `public/llms.txt`, and validated JSON-LD `@graph` (`WebSite` + `GeneralContractor` + `hasOfferCatalog` with all `26` capabilities — zero fabricated ratings/reviews/hours/certifications).
+- **Semantic HTML & 26 Owner-Provided Capabilities:** Converted nav links/CTAs to real `<a href="#...">` anchors, wrapped contact blocks in `<address>`, portfolio cards in `<article>`, and expanded `src/data/services.ts` from 20 to all 26 capabilities across 4 scannable categories (`7 + 7 + 5 + 7`).
+- **Mobile Hero Spacing & Sharpness:** Fixed excessive mobile vertical void (`order-3` switched from `justify-center` to `justify-start pt-3.5 sm:pt-5`, removed heavy horizontal vignette on `kc-canvas-stage-blend`, raised `maxDprMobile` from `1.5` to `2` in `canvasRenderer.ts`, kept `400vh` ScrollTrigger pin intact).
+- **Local Preview & Validation:** Verified `12/12` endpoints HTTP 200 on `npm run preview` (`http://127.0.0.1:4173`), JSON-LD valid, `17` SSR images with `0` missing `alt`, `0` unprefixed `/assets/` leaks under GitHub Pages base, `0` broken hash links, and `0` stray `<link>` tags inside `#root`.
+
 ### Recommended Local Playwright Verification Checklist
 On your Windows machine with Chromium installed:
 1. Run `npm install && npm run dev`

@@ -35,7 +35,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [service, setService] = useState<string>(
-    selectedService || 'Turnkey Construction',
+    selectedService || 'Turnkey / Lock and Key Construction',
   );
   const [location, setLocation] = useState('Latur, Maharashtra');
   const [notes, setNotes] = useState('');
@@ -148,24 +148,24 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
               </a>
             </div>
 
-            <dl className="mt-10 grid gap-6 border-t border-[#303238] pt-8 sm:grid-cols-2">
+            <address className="mt-10 grid gap-6 border-t border-[#303238] pt-8 not-italic sm:grid-cols-2">
               <div className="flex items-start gap-3">
                 <Phone
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#B88A55]"
                   aria-hidden="true"
                 />
                 <div>
-                  <dt className="text-[11px] uppercase tracking-[0.18em] text-[#A5A7AD]">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#A5A7AD]">
                     Direct Phone
-                  </dt>
-                  <dd className="mt-1">
+                  </p>
+                  <p className="mt-1">
                     <a
                       href={BUSINESS_INFO.phoneHref}
                       className="font-medium text-[#F4F1EB] transition-colors hover:text-[#D5AF79]"
                     >
                       {BUSINESS_INFO.phoneDisplay}
                     </a>
-                  </dd>
+                  </p>
                 </div>
               </div>
 
@@ -175,15 +175,15 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
                   aria-hidden="true"
                 />
                 <div>
-                  <dt className="text-[11px] uppercase tracking-[0.18em] text-[#A5A7AD]">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#A5A7AD]">
                     Office Address
-                  </dt>
-                  <dd className="mt-1 leading-relaxed text-[#F4F1EB]/90">
+                  </p>
+                  <p className="mt-1 leading-relaxed text-[#F4F1EB]/90">
                     {BUSINESS_INFO.address}
-                  </dd>
+                  </p>
                 </div>
               </div>
-            </dl>
+            </address>
           </div>
 
           {/* Client-side WhatsApp Inquiry Draft Composer */}
@@ -343,30 +343,36 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
               className="flex flex-wrap items-center gap-x-6 gap-y-2"
             >
               {NAV_ITEMS.map((item) => (
-                <button
+                <a
                   key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(item)}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(item);
+                  }}
                   className="cursor-pointer text-[13px] text-[#A5A7AD] transition-colors hover:text-[#D5AF79]"
                 >
                   {item.label}
-                </button>
+                </a>
               ))}
             </nav>
           </div>
 
           <div className="mt-8 flex flex-col gap-3 border-t border-[#303238]/70 pt-6 text-[12px] text-[#A5A7AD] sm:flex-row sm:items-center sm:justify-between">
             <p>
-              © {new Date().getFullYear()} {BUSINESS_INFO.company} · {BUSINESS_INFO.owner} ·{' '}
+              © 2026 {BUSINESS_INFO.company} · {BUSINESS_INFO.owner} ·{' '}
               {BUSINESS_INFO.address}
             </p>
-            <button
-              type="button"
-              onClick={onBackToHero}
+            <a
+              href="#hero"
+              onClick={(e) => {
+                e.preventDefault();
+                onBackToHero();
+              }}
               className="w-fit cursor-pointer text-[12px] font-medium uppercase tracking-[0.14em] text-[#D5AF79] transition-colors hover:text-[#F4F1EB]"
             >
               Back to Top ↑
-            </button>
+            </a>
           </div>
         </div>
       </footer>

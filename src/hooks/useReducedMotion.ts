@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 
+/**
+ * Deterministic SSR-safe reduced-motion hook.
+ * Always initializes to `false` during SSR/initial hydration to avoid
+ * mismatches, then syncs with the user's OS preference on mount.
+ */
 export function useReducedMotion(): boolean {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return false;
-    }
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {

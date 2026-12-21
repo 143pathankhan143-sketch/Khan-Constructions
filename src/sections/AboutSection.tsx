@@ -96,7 +96,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2 border-t border-[#303238] px-2 pb-1 pt-4 text-[13px] text-[#A5A7AD] sm:flex-row sm:items-center sm:justify-between">
+              <address className="flex flex-col gap-2 border-t border-[#303238] px-2 pb-1 pt-4 text-[13px] not-italic text-[#A5A7AD] sm:flex-row sm:items-center sm:justify-between">
                 <p className="flex items-center gap-2">
                   <MapPin className="h-3.5 w-3.5 shrink-0 text-[#B88A55]" aria-hidden="true" />
                   <span>Latur, Maharashtra</span>
@@ -108,7 +108,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
                   <Phone className="h-3.5 w-3.5 shrink-0 text-[#B88A55]" aria-hidden="true" />
                   <span>{BUSINESS_INFO.phoneDisplay}</span>
                 </a>
-              </div>
+              </address>
             </div>
           </div>
 
@@ -131,16 +131,17 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
               Headquartered at {BUSINESS_INFO.address}, {BUSINESS_INFO.company} is led
               by construction contractor{' '}
               <span className="font-medium text-[#F4F1EB]">{BUSINESS_INFO.owner}</span>.
-              Over more than three decades and {BUSINESS_INFO.completedProjects} completed
-              projects, the firm has delivered residential and structural works across
-              every stage—from cost estimation and RCC foundations to brickwork,
-              plastering, POP ceilings, and lock-and-key handover.
+              With {BUSINESS_INFO.experience} of field experience and{' '}
+              {BUSINESS_INFO.completedProjects} completed projects, the firm executes
+              residential, commercial, RCC structural, and turnkey works from excavation
+              and foundation through final handover.
             </p>
 
             <p className="mt-4 max-w-[620px] text-[15px] leading-[1.72] text-[#A5A7AD]">
-              Every project is executed directly against approved drawings, with
-              focused on-site supervision, coordinated labour and subcontractor
-              management, quality control, and practical site safety standards.
+              {BUSINESS_INFO.company} works closely with property owners, clients,
+              architects, and structural engineers—executing strictly to approved
+              drawings with disciplined site supervision, coordinated labour and
+              subcontractor management, quality checks, and practical safety standards.
             </p>
 
             <div className="mt-10 grid gap-x-8 gap-y-6 border-t border-[#303238] pt-8 sm:grid-cols-2">

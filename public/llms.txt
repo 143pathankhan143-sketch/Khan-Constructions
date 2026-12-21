@@ -1,0 +1,63 @@
+# Khan Constructions
+
+> Construction Contractor led by Ismail Khan in Latur, Maharashtra, India. 30+ years of experience and 500+ completed projects across residential, commercial, RCC structural, and turnkey construction.
+
+## Business Details
+- **Company Name:** Khan Constructions
+- **Founder / Contractor:** Ismail Khan (Construction Contractor)
+- **Experience:** 30+ Years
+- **Completed Projects:** 500+
+- **Phone / WhatsApp:** +91 9730785397
+- **Address:** Teli Galli, Latur, Maharashtra, India
+- **Official Website:** https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/
+
+## How We Work
+Khan Constructions works directly with property owners, clients, architects, and structural engineers from approved drawings and cost estimation through disciplined site execution, finishing, and final handover.
+
+## Capabilities
+
+### Structural & Building Works
+- Complete Residential Construction
+- Commercial Construction
+- Turnkey / Lock and Key Construction
+- Excavation and Foundation
+- RCC Structural Construction
+- Reinforcement and Shuttering
+- Brickwork and Masonry
+
+### Finishing & Interiors
+- Cement Plastering
+- POP and False Ceiling Work
+- Flooring and Tiling
+- Waterproofing
+- Plumbing and Electrical Coordination
+- Painting and Finishing
+- Interior Finishing
+
+### Planning & Estimation
+- Construction Cost Estimation
+- Material Quantity Estimation
+- Engineer and Architect Coordination
+- Construction According to Approved Drawings
+- Project Scheduling
+
+### Site & Quality Management
+- Labour Management
+- Site Supervision
+- Material Procurement
+- Subcontractor Management
+- Quality Control
+- Site Safety Management
+- Final Project Handover
+
+## Visual Media Distinction
+- The scroll-controlled hero sequence represents an illustrative architectural construction concept.
+- Portfolio items marked `Completed` and `On-Site` show supplied real construction and completed building photographs.
+- Portfolio items marked `3D Design` show supplied architectural 3D elevation renders, distinct from completed site photographs.
+
+## Main Page Sections
+- [Home](https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/#hero)
+- [Services](https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/#services)
+- [Projects](https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/#projects)
+- [About](https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/#about)
+- [Contact](https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/#contact)

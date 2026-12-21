@@ -165,14 +165,17 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
             <p className="max-w-[400px] text-[14.5px] leading-relaxed text-[#A5A7AD] lg:text-right">
               Completed residences, active site works, and architectural 3D elevations.
             </p>
-            <button
-              type="button"
-              onClick={onRequestPortfolio}
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                onRequestPortfolio();
+              }}
               className="kc-btn-outline inline-flex cursor-pointer items-center gap-2 rounded-[2px] px-5 py-2.5 text-[13.5px] font-medium"
             >
               <span>Discuss a Similar Project</span>
               <ArrowUpRight className="h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
-            </button>
+            </a>
           </div>
         </div>
 
@@ -298,51 +301,55 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
           className={`mt-10 grid gap-5 ${gridColsClass}`}
         >
           {visibleItems.map((item, index) => (
-            <button
+            <article
               key={item.id}
-              type="button"
-              onClick={(e) => openLightbox(index, e.currentTarget)}
-              className="group flex cursor-pointer flex-col overflow-hidden border border-[#303238] bg-[#15171C] text-left transition-colors duration-250 hover:border-[#B88A55]"
+              className="flex flex-col overflow-hidden border border-[#303238] bg-[#15171C] transition-colors duration-250 hover:border-[#B88A55]"
             >
-              <div className="relative overflow-hidden bg-[#0D0E12]">
-                <img
-                  src={item.src}
-                  alt={item.alt}
-                  width={1280}
-                  height={960}
-                  loading="lazy"
-                  decoding="async"
-                  className={`aspect-[4/3] w-full object-cover ${
-                    item.objectPosition ?? 'object-center'
-                  } transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
-                />
-                <span
-                  className={`absolute left-3 top-3 rounded-[2px] border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm ${
-                    item.category === 'completed'
-                      ? 'border-[#D5AF79]/75 bg-[#0D0E12]/80 text-[#D5AF79]'
-                      : item.category === 'elevations'
-                        ? 'border-[#F4F1EB]/35 bg-[#0D0E12]/80 text-[#F4F1EB]'
-                        : 'border-[#B88A55]/55 bg-[#0D0E12]/80 text-[#F4F1EB]/92'
-                  }`}
-                >
-                  {item.badgeLabel}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#F4F1EB]/25 bg-[#0D0E12]/72 text-[#F4F1EB] opacity-85 transition-colors group-hover:border-[#D5AF79] group-hover:text-[#D5AF79]"
-                >
-                  <Expand className="h-3.5 w-3.5" />
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="kc-font-display text-[17px] font-semibold leading-snug text-[#F4F1EB]">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#A5A7AD]">
-                  {item.caption}
-                </p>
-              </div>
-            </button>
+              <button
+                type="button"
+                onClick={(e) => openLightbox(index, e.currentTarget)}
+                className="group flex flex-1 cursor-pointer flex-col text-left"
+              >
+                <div className="relative w-full overflow-hidden bg-[#0D0E12]">
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    width={1280}
+                    height={960}
+                    loading="lazy"
+                    decoding="async"
+                    className={`aspect-[4/3] w-full object-cover ${
+                      item.objectPosition ?? 'object-center'
+                    } transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
+                  />
+                  <span
+                    className={`absolute left-3 top-3 rounded-[2px] border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm ${
+                      item.category === 'completed'
+                        ? 'border-[#D5AF79]/75 bg-[#0D0E12]/80 text-[#D5AF79]'
+                        : item.category === 'elevations'
+                          ? 'border-[#F4F1EB]/35 bg-[#0D0E12]/80 text-[#F4F1EB]'
+                          : 'border-[#B88A55]/55 bg-[#0D0E12]/80 text-[#F4F1EB]/92'
+                    }`}
+                  >
+                    {item.badgeLabel}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#F4F1EB]/25 bg-[#0D0E12]/72 text-[#F4F1EB] opacity-85 transition-colors group-hover:border-[#D5AF79] group-hover:text-[#D5AF79]"
+                  >
+                    <Expand className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="kc-font-display text-[17px] font-semibold leading-snug text-[#F4F1EB]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-[13px] leading-relaxed text-[#A5A7AD]">
+                    {item.caption}
+                  </p>
+                </div>
+              </button>
+            </article>
           ))}
         </div>
       </div>
