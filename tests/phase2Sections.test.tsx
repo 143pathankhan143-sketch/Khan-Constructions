@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { PORTFOLIO_ITEMS } from '../src/data/portfolio';
 import { SERVICES } from '../src/data/services';
 import { AboutSection } from '../src/sections/AboutSection';
-import { ProcessSection } from '../src/sections/ProcessSection';
 import { ProjectsShowcaseSection } from '../src/sections/ProjectsShowcaseSection';
 import { ServicesSection } from '../src/sections/ServicesSection';
 
@@ -30,38 +30,36 @@ describe('ServicesSection', () => {
   });
 });
 
-describe('ProcessSection', () => {
-  it('shows 4 execution phases and triggers hero replay jump for each stage', () => {
-    const onReplay = vi.fn();
-    render(<ProcessSection reducedMotion={true} onReplayHeroStage={onReplay} />);
-
-    const buttons = screen.getAllByRole('button', {
-      name: /View Stage in Interactive Hero/i,
-    });
-    expect(buttons).toHaveLength(4);
-    fireEvent.click(buttons[1]);
-    expect(onReplay).toHaveBeenCalledWith(0.36);
-  });
-});
-
 describe('ProjectsShowcaseSection', () => {
-  it('clearly discloses illustrative concept frames and supports keyboard lightbox navigation', () => {
+  it('renders curated portfolio items, filters categories accurately, and supports lightbox navigation', () => {
     render(
       <ProjectsShowcaseSection reducedMotion={true} onRequestPortfolio={vi.fn()} />,
     );
 
-    expect(
-      screen.getByText(/Illustrative Concept · Not a Client Project/i),
-    ).toBeVisible();
+    expect(PORTFOLIO_ITEMS).toHaveLength(12);
     expect(screen.getByText('30+ Years')).toBeVisible();
     expect(screen.getByText('500+')).toBeVisible();
 
-    fireEvent.click(screen.getByRole('button', { name: /Excavation & RCC Foundation/i }));
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getAllByRole('button')).toHaveLength(12);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Completed Buildings/i }));
+    expect(within(panel).getAllByRole('button')).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole('tab', { name: /On-Site Execution/i }));
+    expect(within(panel).getAllByRole('button')).toHaveLength(7);
+
+    fireEvent.click(screen.getByRole('tab', { name: /3D Elevation Designs/i }));
+    expect(within(panel).getAllByRole('button')).toHaveLength(3);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Modern Villa with Pergola Terrace/i }),
+    );
     expect(screen.getByRole('dialog')).toBeVisible();
-    expect(screen.getByText('1 / 6')).toBeVisible();
+    expect(screen.getByText('1 / 3')).toBeVisible();
 
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(screen.getByText('2 / 6')).toBeVisible();
+    expect(screen.getByText('2 / 3')).toBeVisible();
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -69,11 +67,12 @@ describe('ProjectsShowcaseSection', () => {
 });
 
 describe('AboutSection', () => {
-  it('displays verified Khan Constructions and Ismail Khan details cleanly', () => {
+  it('displays Ismail Khan real portrait photo and verified business details', () => {
     render(<AboutSection reducedMotion={true} />);
 
     expect(screen.getByRole('heading', { name: /Built on Experience/i })).toBeVisible();
-    expect(screen.getByText('Ismail Khan', { selector: 'p' })).toBeVisible();
+    const portrait = screen.getByRole('img', { name: /Ismail Khan/i });
+    expect(portrait).toHaveAttribute('src', '/assets/founder/ismail-khan.jpg');
     expect(
       screen.getAllByText(/Teli Galli, Latur, Maharashtra, India/i).length,
     ).toBeGreaterThanOrEqual(1);

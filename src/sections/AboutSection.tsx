@@ -1,6 +1,5 @@
 import React from 'react';
 import { Check, MapPin, Phone } from 'lucide-react';
-import { BrandMark } from '../components/BrandMark';
 import { BUSINESS_INFO } from '../data/businessInfo';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
@@ -47,52 +46,68 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
             isVisible ? 'kc-reveal--visible' : ''
           }`}
         >
-          {/* Architectural typographic founder panel (no invented portrait photo) */}
+          {/* Real studio portrait of Ismail Khan framed with bronze corner details */}
           <div className="lg:col-span-5">
-            <div className="relative border border-[#B88A55]/45 bg-[#0D0E12] p-8 sm:p-10">
+            <div className="relative mx-auto max-w-[440px] border border-[#B88A55]/45 bg-[#0D0E12] p-3 sm:p-4 lg:mx-0">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-2 -top-2 h-8 w-8 border-r border-t border-[#D5AF79]/70"
+                className="pointer-events-none absolute -right-2 -top-2 h-8 w-8 border-r border-t border-[#D5AF79]/75"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-2 -left-2 h-8 w-8 border-b border-l border-[#D5AF79]/70"
+                className="pointer-events-none absolute -bottom-2 -left-2 h-8 w-8 border-b border-l border-[#D5AF79]/75"
               />
 
-              <BrandMark />
+              <div className="relative overflow-hidden bg-[#15171C]">
+                <img
+                  src={BUSINESS_INFO.founderPhoto}
+                  alt={`${BUSINESS_INFO.owner}, ${BUSINESS_INFO.role} at ${BUSINESS_INFO.company}`}
+                  width={1000}
+                  height={1250}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/5] w-full object-cover object-top"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0D0E12] via-[#0D0E12]/65 to-transparent"
+                />
 
-              <div className="mt-10 border-t border-[#303238] pt-8">
-                <p className="kc-font-display text-[clamp(3.6rem,7vw,5rem)] font-extrabold leading-none tracking-[-0.04em] text-[#D5AF79]">
-                  30+
-                </p>
-                <p className="mt-2 text-[12px] font-medium uppercase tracking-[0.22em] text-[#A5A7AD]">
-                  Years of Construction Experience
-                </p>
+                {/* Restrained caption strip inside frame */}
+                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                  <div className="flex items-end justify-between gap-4">
+                    <div>
+                      <p className="kc-font-display text-[22px] font-bold leading-tight text-[#F4F1EB]">
+                        {BUSINESS_INFO.owner}
+                      </p>
+                      <p className="mt-1 text-[12.5px] font-medium uppercase tracking-[0.14em] text-[#D5AF79]">
+                        {BUSINESS_INFO.role}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="kc-font-display text-[26px] font-extrabold leading-none text-[#D5AF79]">
+                        30+
+                      </p>
+                      <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-[#F4F1EB]/75">
+                        Years
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-8 border-t border-[#303238] pt-6">
-                <p className="kc-font-display text-[22px] font-bold text-[#F4F1EB]">
-                  {BUSINESS_INFO.owner}
+              <div className="flex flex-col gap-2 border-t border-[#303238] px-2 pb-1 pt-4 text-[13px] text-[#A5A7AD] sm:flex-row sm:items-center sm:justify-between">
+                <p className="flex items-center gap-2">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[#B88A55]" aria-hidden="true" />
+                  <span>Latur, Maharashtra</span>
                 </p>
-                <p className="mt-1 text-[13.5px] text-[#D5AF79]">
-                  {BUSINESS_INFO.role} · {BUSINESS_INFO.company}
-                </p>
-
-                <div className="mt-5 space-y-2.5 text-[13.5px] text-[#A5A7AD]">
-                  <p className="flex items-center gap-2.5">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#B88A55]" aria-hidden="true" />
-                    <span>{BUSINESS_INFO.address}</span>
-                  </p>
-                  <p className="flex items-center gap-2.5">
-                    <Phone className="h-3.5 w-3.5 shrink-0 text-[#B88A55]" aria-hidden="true" />
-                    <a
-                      href={BUSINESS_INFO.phoneHref}
-                      className="text-[#F4F1EB] hover:text-[#D5AF79]"
-                    >
-                      {BUSINESS_INFO.phoneDisplay}
-                    </a>
-                  </p>
-                </div>
+                <a
+                  href={BUSINESS_INFO.phoneHref}
+                  className="flex items-center gap-2 font-medium text-[#F4F1EB] transition-colors hover:text-[#D5AF79]"
+                >
+                  <Phone className="h-3.5 w-3.5 shrink-0 text-[#B88A55]" aria-hidden="true" />
+                  <span>{BUSINESS_INFO.phoneDisplay}</span>
+                </a>
               </div>
             </div>
           </div>
@@ -114,7 +129,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
 
             <p className="mt-6 max-w-[620px] text-[15.5px] leading-[1.72] text-[#A5A7AD]">
               Headquartered at {BUSINESS_INFO.address}, {BUSINESS_INFO.company} is led
-              by construction contractor <span className="text-[#F4F1EB] font-medium">{BUSINESS_INFO.owner}</span>.
+              by construction contractor{' '}
+              <span className="font-medium text-[#F4F1EB]">{BUSINESS_INFO.owner}</span>.
               Over more than three decades and {BUSINESS_INFO.completedProjects} completed
               projects, the firm has delivered residential and structural works across
               every stage—from cost estimation and RCC foundations to brickwork,

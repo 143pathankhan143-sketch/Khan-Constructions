@@ -59,6 +59,52 @@ Phase 2 component test coverage (`tests/phase2Sections.test.tsx` + updated `test
 
 Note: Chromium/Playwright browser binary remains unavailable in this sandbox environment, so live visual screenshots and DevTools FPS/overflow checks should be executed locally.
 
+## 6. Real Portfolio & Founder Portrait Update (`2026-12-21`)
+- Audited `Construction images.zip`: `97` JPGs (`0` unsafe paths), `93` unique after SHA256 deduplication (`4` exact duplicates skipped). Visually reviewed all `93` via contact sheets plus full-resolution inspection of candidates. Excluded images containing third-party designer credits/phone watermarks (`#01`, `#21`, `#96`).
+- Curated & optimized `12` watermark-free images into `public/assets/portfolio/` (`1.81 MB` total, max `1280px`, EXIF stripped, quality `86`): `2` Completed Buildings, `7` On-Site Execution photos, and `3` 3D Elevation Designs (clearly labeled as renders, not site photographs).
+- Optimized uploaded studio portrait `file_0000000091f88211a083d4cb75f97d73.png` (`1.67 MB`) into `public/assets/founder/ismail-khan.jpg` (`96.8 KB`, max `1000×1250`, quality `88`) while keeping both root originals untouched.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript typecheck | `npm run typecheck` | **PASS** (0 errors) |
+| ESLint | `npm run lint` | **PASS** (0 errors, 0 warnings) |
+| Vitest unit & component tests | `npm test` | **PASS** (`5` files, `23` tests passed in `4.51s`) |
+| Production build | `npm run build` | **PASS** (built in `3.01s`; CSS `70.51 kB` gzip `23.34 kB`, JS `460.59 kB` gzip `148.89 kB`) |
+| Live HTTP asset check | Python `urllib` against `http://127.0.0.1:5173` | **PASS** (`14/14` endpoints returned HTTP 200: `/`, `ismail-khan.jpg`, and all `12` portfolio JPGs) |
+
+## 7. Phase 3 Finishing Verification Run (`2026-12-21`)
+- Added Open Graph/Twitter metadata, verified `GeneralContractor` JSON-LD schema, `public/robots.txt`, custom dark/bronze scrollbar tokens, sticky mobile `Call Now` / `WhatsApp` quick-action bar, 3-stage real on-site progression strip, modal/drawer body scroll lock, lightbox focus restoration, clipboard fallback with `aria-live="polite"`, and removed dead `CONCEPT_GALLERY_FRAMES` export.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript typecheck | `npm run typecheck` | **PASS** (0 errors) |
+| ESLint | `npm run lint` | **PASS** (0 errors, 0 warnings) |
+| Vitest unit & component tests | `npm test` | **PASS** (`6` files, `27` tests passed in `5.92s` — includes `tests/finishing.test.tsx`) |
+| Production build | `npm run build` | **PASS** (built in `3.10s`; `dist/index.html` `3.63 kB`, CSS `72.47 kB` gzip `23.66 kB`, JS `467.12 kB` gzip `150.45 kB`) |
+| Live HTTP asset check | Python `urllib` against `http://127.0.0.1:5173` | **PASS** (`/`, `/robots.txt`, `completed-modern-duplex.jpg`, `ismail-khan.jpg` returned HTTP 200) |
+
+## 8. Process Section Removal & Copy Cleanup (`2026-12-21`)
+- Removed redundant disclaimer/meta labels across the site (retaining the single subtle footer note `"Hero visuals are architectural concepts."`).
+- Completely removed `Our Process` (`src/sections/ProcessSection.tsx`, `src/data/processPhases.ts`, `#our-process` nav links, scroll-spy entry, and tests). `grep` confirmed zero leftover references in `src/` and `tests/`.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript typecheck | `npm run typecheck` | **PASS** (0 errors) |
+| ESLint | `npm run lint` | **PASS** (0 errors, 0 warnings) |
+| Vitest unit & component tests | `npm test` | **PASS** (`6` files, `26` tests passed in `5.87s`) |
+| Production build | `npm run build` | **PASS** (built in `3.19s`; CSS `71.52 kB` gzip `23.52 kB`, JS `459.26 kB` gzip `148.45 kB`) |
+
+## 9. Official Floating WhatsApp Button (`2026-12-21`)
+- Added `src/components/WhatsAppIcon.tsx` (official WhatsApp vector mark) and `src/components/FloatingWhatsApp.tsx` (official `#25D366` floating action button: always visible bottom-right on desktop, visible on mobile hero/contact and hidden while `MobileActionBar` is shown mid-page).
+- Replaced generic `MessageCircle` icon with `WhatsAppIcon` across `MobileActionBar.tsx`, `Header.tsx`, and `ContactCTA.tsx`.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| TypeScript typecheck | `npm run typecheck` | **PASS** (0 errors) |
+| ESLint | `npm run lint` | **PASS** (0 errors, 0 warnings) |
+| Vitest unit & component tests | `npm test` | **PASS** (`6` files, `27` tests passed in `5.80s`) |
+| Production build | `npm run build` | **PASS** (built in `3.40s`; CSS `75.00 kB` gzip `24.11 kB`, JS `461.72 kB` gzip `149.44 kB`) |
+
 ### Recommended Local Playwright Verification Checklist
 On your Windows machine with Chromium installed:
 1. Run `npm install && npm run dev`

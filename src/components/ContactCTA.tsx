@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
+  ChevronDown,
   Copy,
   MapPin,
-  MessageCircle,
   Phone,
 } from 'lucide-react';
 import {
@@ -15,6 +15,7 @@ import {
 } from '../data/businessInfo';
 import { SERVICES } from '../data/services';
 import { BrandMark } from './BrandMark';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ContactCTAProps {
   selectedService?: string;
@@ -38,7 +39,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
   );
   const [location, setLocation] = useState('Latur, Maharashtra');
   const [notes, setNotes] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
 
   useEffect(() => {
     if (selectedService) {
@@ -65,11 +66,25 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(draftedMessage);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2600);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(draftedMessage);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = draftedMessage;
+        temp.setAttribute('readonly', 'true');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(temp);
+        if (!ok) throw new Error('execCommand copy returned false');
+      }
+      setCopyStatus('copied');
+      window.setTimeout(() => setCopyStatus('idle'), 2600);
     } catch {
-      setCopied(false);
+      setCopyStatus('error');
+      window.setTimeout(() => setCopyStatus('idle'), 3000);
     }
   };
 
@@ -85,7 +100,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
           <div className="lg:col-span-6">
             <p className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#D5AF79]">
               <span aria-hidden="true" className="h-px w-6 bg-[#B88A55]" />
-              <span>{BUSINESS_INFO.company} · Latur</span>
+              <span>Get in Touch</span>
             </p>
 
             <h2
@@ -127,7 +142,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
                 rel="noopener noreferrer"
                 className="kc-btn-outline inline-flex items-center justify-center gap-2.5 rounded-[2px] px-6 py-3.5 text-[14.5px] font-medium"
               >
-                <MessageCircle className="h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
+                <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
                 <span>WhatsApp Inquiry</span>
                 <ArrowUpRight className="h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
               </a>
@@ -181,8 +196,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
                 Draft a Direct WhatsApp Inquiry
               </h3>
               <p className="mt-1.5 text-[13px] text-[#A5A7AD]">
-                Prepares your message locally and opens WhatsApp directly — no
-                details are stored on any server.
+                Fill in your project details to open a ready message on WhatsApp.
               </p>
             </div>
 
@@ -230,18 +244,24 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
                 >
                   Service Needed
                 </label>
-                <select
-                  id="inquiry-service"
-                  value={service}
-                  onChange={(e) => setService(e.target.value)}
-                  className="mt-2 w-full rounded-[2px] border border-[#303238] bg-[#0D0E12] px-3.5 py-2.5 text-[14px] text-[#F4F1EB] focus:border-[#D5AF79] focus:outline-none"
-                >
-                  {SERVICES.map((item) => (
-                    <option key={item.id} value={item.title} className="bg-[#0D0E12]">
-                      {item.number} · {item.title}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative mt-2">
+                  <select
+                    id="inquiry-service"
+                    value={service}
+                    onChange={(e) => setService(e.target.value)}
+                    className="w-full appearance-none rounded-[2px] border border-[#303238] bg-[#0D0E12] py-2.5 pl-3.5 pr-10 text-[14px] text-[#F4F1EB] focus:border-[#D5AF79] focus:outline-none"
+                  >
+                    {SERVICES.map((item) => (
+                      <option key={item.id} value={item.title} className="bg-[#0D0E12]">
+                        {item.number} · {item.title}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#D5AF79]"
+                    aria-hidden="true"
+                  />
+                </div>
               </div>
 
               <div>
@@ -268,7 +288,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
                   rel="noopener noreferrer"
                   className="kc-btn-primary inline-flex flex-1 items-center justify-center gap-2 rounded-[2px] px-5 py-3 text-[14px] font-semibold"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <WhatsAppIcon className="h-4 w-4 shrink-0" />
                   <span>Open in WhatsApp</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -278,7 +298,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
                   onClick={handleCopy}
                   className="kc-btn-outline inline-flex cursor-pointer items-center justify-center gap-2 rounded-[2px] px-5 py-3 text-[13.5px] font-medium"
                 >
-                  {copied ? (
+                  {copyStatus === 'copied' ? (
                     <>
                       <Check className="h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
                       <span>Copied</span>
@@ -286,11 +306,22 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
                   ) : (
                     <>
                       <Copy className="h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
-                      <span>Copy Draft</span>
+                      <span>{copyStatus === 'error' ? 'Copy Failed' : 'Copy Draft'}</span>
                     </>
                   )}
                 </button>
               </div>
+              <p
+                role="status"
+                aria-live="polite"
+                className="min-h-[1rem] text-[12px] text-[#A5A7AD]"
+              >
+                {copyStatus === 'copied'
+                  ? 'Draft message copied to clipboard.'
+                  : copyStatus === 'error'
+                    ? 'Could not copy automatically. Use Open in WhatsApp instead.'
+                    : ''}
+              </p>
             </div>
           </div>
         </div>
@@ -298,7 +329,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
 
       {/* Full architectural footer */}
       <footer className="border-t border-[#303238]/80 bg-[#15171C]/70">
-        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10 xl:px-14">
+        <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-10 sm:px-6 md:pb-10 lg:px-10 xl:px-14">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-col gap-3">
               <BrandMark compact />

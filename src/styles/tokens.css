@@ -58,6 +58,31 @@
     outline: 2px solid var(--kc-champagne);
     outline-offset: 3px;
   }
+
+  /* Restrained dark architectural scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #303238 #0d0e12;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: #0d0e12;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #303238;
+    border: 2px solid #0d0e12;
+    border-radius: 6px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #b88a55;
+  }
 }
 
 .kc-font-display {
