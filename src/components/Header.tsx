@@ -1,0 +1,174 @@
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { NAV_ITEMS, type NavItem } from '../data/businessInfo';
+import { BrandMark } from './BrandMark';
+
+interface HeaderProps {
+  activeNavId: NavItem['id'];
+  onNavigate: (item: NavItem) => void;
+  onDiscussProject: () => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({
+  activeNavId,
+  onNavigate,
+  onDiscussProject,
+}) => {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 36);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleItemClick = (item: NavItem) => {
+    setMobileOpen(false);
+    onNavigate(item);
+  };
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        scrolled || mobileOpen
+          ? 'kc-header-surface kc-header-surface--scrolled'
+          : 'kc-header-surface'
+      }`}
+    >
+      <div className="mx-auto flex h-[64px] md:h-[76px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10 xl:px-14">
+        <a
+          href="#hero"
+          aria-label="Khan Constructions Home"
+          onClick={(e) => {
+            e.preventDefault();
+            handleItemClick(NAV_ITEMS[0]);
+          }}
+          className="inline-flex items-center rounded-[2px] py-1"
+        >
+          <span className="hidden sm:inline-flex">
+            <BrandMark />
+          </span>
+          <span className="inline-flex sm:hidden">
+            <BrandMark compact />
+          </span>
+        </a>
+
+        {/* Desktop navigation */}
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden lg:flex items-center gap-7 xl:gap-9"
+        >
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeNavId === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleItemClick(item)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative cursor-pointer py-2 text-[14px] font-medium tracking-[0.015em] transition-colors duration-200 ${
+                  isActive
+                    ? 'text-[#F4F1EB]'
+                    : 'text-[#F4F1EB]/82 hover:text-[#D5AF79]'
+                }`}
+              >
+                {item.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#D5AF79] transition-opacity duration-200 ${
+                    isActive ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Desktop CTA + Mobile menu button */}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              onDiscussProject();
+            }}
+            className="kc-btn-outline hidden lg:inline-flex cursor-pointer items-center gap-2 rounded-[2px] px-5 py-2.5 text-[14px] font-medium tracking-[0.01em]"
+          >
+            <span>Discuss Your Project</span>
+            <ArrowUpRight className="h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex lg:hidden h-10 w-10 cursor-pointer items-center justify-center rounded-[2px] border border-[#303238] bg-[#15171C]/70 text-[#F4F1EB] transition-colors hover:border-[#B88A55]"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile navigation drawer */}
+      {mobileOpen && (
+        <nav
+          id="mobile-nav-menu"
+          aria-label="Mobile Navigation"
+          className="border-t border-[#303238] bg-[#0D0E12]/98 px-4 pb-6 pt-3 backdrop-blur-xl lg:hidden"
+        >
+          <ul className="flex flex-col divide-y divide-[#303238]/60">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeNavId === item.id;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleItemClick(item)}
+                    className={`flex w-full cursor-pointer items-center justify-between py-3.5 text-left text-[15px] font-medium transition-colors ${
+                      isActive ? 'text-[#D5AF79]' : 'text-[#F4F1EB]'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-5">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onDiscussProject();
+              }}
+              className="kc-btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[2px] px-5 py-3 text-[14px] font-semibold"
+            >
+              <span>Discuss Your Project</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+};

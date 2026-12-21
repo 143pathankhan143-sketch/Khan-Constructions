@@ -1,0 +1,170 @@
+/* Cinematic Hero directional scrims & composition layers */
+
+.kc-hero-scrim-desktop {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(13, 14, 18, 0.92) 0%,
+      rgba(13, 14, 18, 0.8) 23%,
+      rgba(13, 14, 18, 0.52) 40%,
+      rgba(13, 14, 18, 0.16) 58%,
+      rgba(13, 14, 18, 0) 72%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(13, 14, 18, 0.48) 0%,
+      rgba(13, 14, 18, 0) 18%,
+      rgba(13, 14, 18, 0) 78%,
+      rgba(13, 14, 18, 0.86) 100%
+    );
+}
+
+.kc-hero-scrim-mobile {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(13, 14, 18, 0.85) 0%,
+      rgba(13, 14, 18, 0.18) 28%,
+      rgba(13, 14, 18, 0.18) 72%,
+      rgba(13, 14, 18, 0.92) 100%
+    );
+}
+
+/* Soft edge vignette around the contained mobile/tablet canvas stage so no hard letterbox bar shows */
+.kc-canvas-stage-blend {
+  background:
+    linear-gradient(180deg, #0d0e12 0%, rgba(13, 14, 18, 0) 14%, rgba(13, 14, 18, 0) 86%, #0d0e12 100%),
+    linear-gradient(90deg, #0d0e12 0%, rgba(13, 14, 18, 0) 6%, rgba(13, 14, 18, 0) 94%, #0d0e12 100%);
+}
+
+/* Story stage GPU transition */
+.kc-stage-item {
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.kc-stage-item[data-state='active'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.kc-stage-item[data-state='before'] {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0);
+  pointer-events: none;
+}
+
+.kc-stage-item[data-state='after'] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  pointer-events: none;
+}
+
+/* Subtle horizontal bronze progress track */
+.kc-progress-track {
+  background-color: rgba(184, 138, 85, 0.32);
+}
+
+.kc-progress-fill {
+  background: linear-gradient(90deg, #b88a55 0%, #d5af79 100%);
+  transform-origin: left center;
+  transform: scaleX(var(--kc-progress, 0));
+  will-change: transform;
+}
+
+/* Gentle mouse scroll cue indicator */
+@keyframes kcScrollDot {
+  0% {
+    transform: translateY(0);
+    opacity: 0.95;
+  }
+  70% {
+    transform: translateY(6px);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+.kc-scroll-dot {
+  animation: kcScrollDot 2.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-scroll-dot {
+    animation: none;
+  }
+}
+
+/* Architectural CTA button */
+.kc-btn-primary {
+  background-color: #c2955e;
+  color: #0d0e12;
+  transition: background-color 220ms ease, transform 220ms ease;
+}
+
+.kc-btn-primary:hover {
+  background-color: #d5af79;
+}
+
+.kc-btn-primary:active {
+  transform: translateY(1px);
+}
+
+.kc-btn-outline {
+  border: 1px solid rgba(213, 175, 121, 0.72);
+  background-color: rgba(13, 14, 18, 0.42);
+  color: #f4f1eb;
+  transition: border-color 220ms ease, background-color 220ms ease, color 220ms ease;
+}
+
+.kc-btn-outline:hover {
+  border-color: #d5af79;
+  background-color: rgba(184, 138, 85, 0.16);
+  color: #ffffff;
+}
+
+/* Subtle drop shadow for crisp text legibility on variable twilight frames */
+.kc-hero-text-shadow {
+  text-shadow: 0 2px 24px rgba(13, 14, 18, 0.55);
+}
+
+/* Subtle scroll-reveal fade for Phase 2 editorial sections */
+.kc-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.kc-reveal--visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero container height with dynamic viewport fallback */
+.kc-hero-viewport {
+  height: 100vh;
+  height: 100svh;
+  min-height: 540px;
+}
+
+@media (max-width: 767px) {
+  .kc-hero-viewport {
+    min-height: 600px;
+  }
+}
