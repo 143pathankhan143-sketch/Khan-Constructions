@@ -1,5 +1,5 @@
 export interface NavItem {
-  id: 'home' | 'services' | 'projects' | 'process' | 'about' | 'contact';
+  id: 'home' | 'services' | 'projects' | 'about' | 'contact';
   label: string;
   available: boolean;
   href: string;
@@ -16,8 +16,8 @@ export const BUSINESS_INFO = {
   phoneHref: 'tel:+919730785397',
   whatsappNumber: '919730785397',
   address: 'Teli Galli, Latur, Maharashtra, India',
-  illustrativeNote:
-    'Visual Note: The architectural building frames featured across this website represent an illustrative construction concept created for presentation purposes, not a verified client project.',
+  illustrativeNote: 'Hero visuals are architectural concepts.',
+  founderPhoto: '/assets/founder/ismail-khan.jpg',
 } as const;
 
 export const WHATSAPP_MESSAGE =
@@ -31,7 +31,6 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', available: true, href: '#hero' },
   { id: 'services', label: 'Services', available: true, href: '#services' },
   { id: 'projects', label: 'Projects', available: true, href: '#projects' },
-  { id: 'process', label: 'Our Process', available: true, href: '#our-process' },
   { id: 'about', label: 'About', available: true, href: '#about' },
   { id: 'contact', label: 'Contact', available: true, href: '#contact' },
 ];

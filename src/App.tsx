@@ -1,19 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { HeroTimelineHandle } from './animations/heroTimeline';
 import { ContactCTA } from './components/ContactCTA';
+import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { Header } from './components/Header';
+import { MobileActionBar } from './components/MobileActionBar';
 import type { NavItem } from './data/businessInfo';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { AboutSection } from './sections/AboutSection';
 import { HeroSection } from './sections/HeroSection';
-import { ProcessSection } from './sections/ProcessSection';
 import { ProjectsShowcaseSection } from './sections/ProjectsShowcaseSection';
 import { ServicesSection } from './sections/ServicesSection';
 
 const SECTION_NAV_MAP: Record<string, NavItem['id']> = {
   services: 'services',
-  'our-process': 'process',
   projects: 'projects',
   about: 'about',
   contact: 'contact',
@@ -27,7 +27,7 @@ export const App: React.FC = () => {
   const [selectedService, setSelectedService] = useState<string | undefined>(undefined);
   const activeBelowHeroRef = useRef<boolean>(false);
 
-  // Track active navigation link across all Phase 2 sections
+  // Track active navigation link across page sections
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
 
@@ -75,17 +75,10 @@ export const App: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
-  const handleStageProgressChange = useCallback(
-    (_stageIndex: number, progress: number) => {
-      if (activeBelowHeroRef.current) return;
-      if (progress >= 0.14 && progress < 0.92) {
-        setActiveNavId((prev) => (prev === 'process' ? prev : 'process'));
-      } else {
-        setActiveNavId((prev) => (prev === 'home' ? prev : 'home'));
-      }
-    },
-    [],
-  );
+  const handleStageProgressChange = useCallback(() => {
+    if (activeBelowHeroRef.current) return;
+    setActiveNavId((prev) => (prev === 'home' ? prev : 'home'));
+  }, []);
 
   const handleDiscussProject = useCallback(() => {
     setActiveNavId('contact');
@@ -107,20 +100,6 @@ export const App: React.FC = () => {
     scrollToY(0);
   }, [scrollToY]);
 
-  const handleReplayHeroStage = useCallback(
-    (progress: number) => {
-      activeBelowHeroRef.current = false;
-      setActiveNavId(progress >= 0.14 && progress < 0.92 ? 'process' : 'home');
-      if (timelineRef.current && !reducedMotion) {
-        const y = timelineRef.current.getScrollYForProgress(progress);
-        scrollToY(y);
-      } else {
-        scrollToY(0);
-      }
-    },
-    [reducedMotion, scrollToY],
-  );
-
   const handleNavigate = useCallback(
     (item: NavItem) => {
       if (item.id === 'home') {
@@ -131,7 +110,6 @@ export const App: React.FC = () => {
       const targetMap: Record<Exclude<NavItem['id'], 'home'>, string> = {
         services: '#services',
         projects: '#projects',
-        process: '#our-process',
         about: '#about',
         contact: '#contact',
       };
@@ -173,11 +151,6 @@ export const App: React.FC = () => {
           onInquireService={handleInquireService}
         />
 
-        <ProcessSection
-          reducedMotion={reducedMotion}
-          onReplayHeroStage={handleReplayHeroStage}
-        />
-
         <ProjectsShowcaseSection
           reducedMotion={reducedMotion}
           onRequestPortfolio={handleDiscussProject}
@@ -191,6 +164,9 @@ export const App: React.FC = () => {
           onBackToHero={handleBackToHero}
         />
       </main>
+
+      <FloatingWhatsApp />
+      <MobileActionBar />
     </div>
   );
 };

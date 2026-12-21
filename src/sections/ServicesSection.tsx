@@ -42,7 +42,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           <div className="max-w-[640px]">
             <p className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#D5AF79]">
               <span aria-hidden="true" className="h-px w-6 bg-[#B88A55]" />
-              <span>Capabilities · 20 Core Services</span>
+              <span>Our Services</span>
             </p>
             <h2
               id="services-heading"
@@ -53,9 +53,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             </h2>
           </div>
 
-          <p className="max-w-[420px] text-[15px] leading-relaxed text-[#A5A7AD]">
-            From pre-construction cost estimates and approved drawings to RCC
-            structure, masonry, finishing, and final lock-and-key handover.
+          <p className="max-w-[400px] text-[15px] leading-relaxed text-[#A5A7AD]">
+            From cost estimates and approved drawings to RCC structure, masonry,
+            finishing, and final handover.
           </p>
         </div>
 

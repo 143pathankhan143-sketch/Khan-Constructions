@@ -28,11 +28,6 @@ describe('Header', () => {
       expect.objectContaining({ id: 'projects', available: true }),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Our Process' }));
-    expect(onNavigate).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'process', available: true }),
-    );
-
     fireEvent.click(screen.getByRole('button', { name: 'About' }));
     expect(onNavigate).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'about', available: true }),
@@ -124,7 +119,9 @@ describe('ContactCTA', () => {
     expect(
       screen.getAllByText(/Teli Galli, Latur, Maharashtra, India/i).length,
     ).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/no details are stored on any server/i)).toBeVisible();
+    expect(
+      screen.getByText(/open a ready message on WhatsApp/i),
+    ).toBeVisible();
 
     const telLinks = screen.getAllByRole('link', { name: /\+91 9730785397/i });
     expect(telLinks.length).toBeGreaterThanOrEqual(1);
