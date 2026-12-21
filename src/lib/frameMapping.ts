@@ -5,6 +5,7 @@ import {
   type ConstructionStage,
   type ProgressAnchor,
 } from '../data/constructionStages';
+import { assetUrl } from './assetUrl';
 
 export interface DrawRect {
   x: number;
@@ -26,7 +27,7 @@ export function formatFrameFilename(frameIndex: number): string {
 
 export function formatFramePath(
   frameIndex: number,
-  basePath = '/assets/construction/frames',
+  basePath = assetUrl('assets/construction/frames'),
 ): string {
   const trimmed = basePath.replace(/\/+$/, '');
   return `${trimmed}/${formatFrameFilename(frameIndex)}`;

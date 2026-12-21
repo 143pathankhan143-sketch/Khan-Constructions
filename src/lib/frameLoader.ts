@@ -3,6 +3,7 @@ import {
   DEFAULT_FRAME_WIDTH,
   DEFAULT_TOTAL_FRAMES,
 } from '../data/constructionStages';
+import { assetUrl } from './assetUrl';
 import { FrameCache, type CachedFrame, type DecodedFrameSource } from './frameCache';
 import { formatFramePath } from './frameMapping';
 
@@ -17,7 +18,7 @@ export const DEFAULT_MANIFEST: SequenceManifest = {
   totalFrames: DEFAULT_TOTAL_FRAMES,
   originalWidth: DEFAULT_FRAME_WIDTH,
   originalHeight: DEFAULT_FRAME_HEIGHT,
-  basePath: '/assets/construction/frames',
+  basePath: assetUrl('assets/construction/frames'),
 };
 
 export interface LoadRequestOptions {
@@ -53,7 +54,7 @@ export function stripUtf8Bom(text: string): string {
 }
 
 export async function fetchSequenceManifest(
-  manifestUrl = '/assets/construction/manifest.json',
+  manifestUrl = assetUrl('assets/construction/manifest.json'),
 ): Promise<SequenceManifest> {
   try {
     const response = await fetch(manifestUrl, { cache: 'force-cache' });

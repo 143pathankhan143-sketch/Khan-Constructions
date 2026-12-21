@@ -1,3 +1,5 @@
+import { assetUrl } from '../lib/assetUrl';
+
 export interface NavItem {
   id: 'home' | 'services' | 'projects' | 'about' | 'contact';
   label: string;
@@ -17,7 +19,7 @@ export const BUSINESS_INFO = {
   whatsappNumber: '919730785397',
   address: 'Teli Galli, Latur, Maharashtra, India',
   illustrativeNote: 'Hero visuals are architectural concepts.',
-  founderPhoto: '/assets/founder/ismail-khan.jpg',
+  founderPhoto: assetUrl('assets/founder/ismail-khan.jpg'),
 } as const;
 
 export const WHATSAPP_MESSAGE =
