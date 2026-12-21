@@ -6,7 +6,7 @@ import { Header } from '../src/components/Header';
 import { HeroStory } from '../src/components/HeroStory';
 
 describe('Header', () => {
-  it('routes all primary navigation items and project CTA cleanly', () => {
+  it('routes all primary navigation anchor links and project CTA cleanly', () => {
     const onNavigate = vi.fn();
     const onDiscuss = vi.fn();
 
@@ -18,22 +18,30 @@ describe('Header', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Services' }));
+    const servicesLink = screen.getByRole('link', { name: 'Services' });
+    expect(servicesLink).toHaveAttribute('href', '#services');
+    fireEvent.click(servicesLink);
     expect(onNavigate).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'services', available: true }),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Projects' }));
+    const projectsLink = screen.getByRole('link', { name: 'Projects' });
+    expect(projectsLink).toHaveAttribute('href', '#projects');
+    fireEvent.click(projectsLink);
     expect(onNavigate).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'projects', available: true }),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'About' }));
+    const aboutLink = screen.getByRole('link', { name: 'About' });
+    expect(aboutLink).toHaveAttribute('href', '#about');
+    fireEvent.click(aboutLink);
     expect(onNavigate).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'about', available: true }),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Discuss Your Project/i }));
+    const discussLink = screen.getByRole('link', { name: /Discuss Your Project/i });
+    expect(discussLink).toHaveAttribute('href', '#contact');
+    fireEvent.click(discussLink);
     expect(onDiscuss).toHaveBeenCalledTimes(1);
   });
 
@@ -70,7 +78,10 @@ describe('HeroStory', () => {
     expect(
       screen.getByText(/30\+ years of experience\. 500\+ projects completed\./i),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: /Start Your Project/i })).toBeVisible();
+    expect(screen.getByRole('link', { name: /Start Your Project/i })).toHaveAttribute(
+      'href',
+      '#contact',
+    );
   });
 });
 
@@ -109,7 +120,7 @@ describe('ContactCTA', () => {
   it('displays verified details and composes a live WhatsApp draft without fake backend submit', () => {
     render(
       <ContactCTA
-        selectedService="POP and False Ceiling"
+        selectedService="POP and False Ceiling Work"
         onNavigate={vi.fn()}
         onBackToHero={vi.fn()}
       />,
@@ -137,6 +148,6 @@ describe('ContactCTA', () => {
     const href = openWa.getAttribute('href') ?? '';
     expect(href).toContain('https://wa.me/919730785397?text=');
     expect(decodeURIComponent(href)).toContain('Imran');
-    expect(decodeURIComponent(href)).toContain('POP and False Ceiling');
+    expect(decodeURIComponent(href)).toContain('POP and False Ceiling Work');
   });
 });

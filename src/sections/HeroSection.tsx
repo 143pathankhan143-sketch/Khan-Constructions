@@ -28,40 +28,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const heroRef = useRef<HTMLElement | null>(null);
   const progressTrackRef = useRef<HTMLDivElement | null>(null);
-  const activeStageRef = useRef<number>(reducedMotion ? 3 : 0);
-  const completedRef = useRef<boolean>(reducedMotion);
+  const activeStageRef = useRef<number>(0);
+  const completedRef = useRef<boolean>(false);
 
-  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return true;
-    }
-    return window.matchMedia('(min-width: 1024px)').matches;
-  });
+  const [activeStageIndex, setActiveStageIndex] = useState<number>(0);
+  const [isCompleted, setIsCompleted] = useState<boolean>(false);
+  const [staticPosterFrame, setStaticPosterFrame] = useState<number>(1);
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return;
-    }
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const onChange = (event: MediaQueryListEvent) => setIsDesktop(event.matches);
-    setIsDesktop(mq.matches);
-    if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', onChange);
-      return () => mq.removeEventListener('change', onChange);
-    }
-    mq.addListener(onChange);
-    return () => mq.removeListener(onChange);
-  }, []);
-
-  const [activeStageIndex, setActiveStageIndex] = useState<number>(
-    reducedMotion ? 3 : 0,
-  );
-  const [isCompleted, setIsCompleted] = useState<boolean>(reducedMotion);
-  const [staticPosterFrame, setStaticPosterFrame] = useState<number>(
-    reducedMotion ? 240 : 1,
-  );
-
-  // Sync stage when reduced-motion preference toggles dynamically
+  // Sync stage when reduced-motion preference toggles dynamically on client
   useEffect(() => {
     if (reducedMotion) {
       activeStageRef.current = 3;
@@ -92,7 +66,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     initialFrame: 1,
   });
 
-  // Track the totalFrames ref for the ScrollTrigger callback without re-creating the pin
+  // Track totalFrames ref for the ScrollTrigger callback without re-creating the pin
   const totalFramesRef = useRef(totalFrames);
   useEffect(() => {
     totalFramesRef.current = totalFrames;
@@ -196,10 +170,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       ref={heroRef}
       id="hero"
       aria-label="Khan Constructions scroll-controlled building journey"
-      className="kc-hero-viewport relative flex w-full flex-col overflow-hidden bg-[#0D0E12]"
+      className="kc-hero-viewport relative flex w-full flex-col justify-between overflow-hidden bg-[#0D0E12] lg:justify-start"
     >
       {/* Single stable ConstructionCanvas node across all breakpoints */}
-      <div className="order-2 relative w-full shrink-0 aspect-[16/9] max-h-[44svh] lg:order-none lg:absolute lg:inset-0 lg:z-0 lg:aspect-auto lg:max-h-none lg:h-full">
+      <div className="order-2 relative w-full shrink-0 aspect-[16/9] max-h-[48svh] lg:order-none lg:absolute lg:inset-0 lg:z-0 lg:aspect-auto lg:max-h-none lg:h-full">
         <ConstructionCanvas
           canvasRef={canvasRef}
           isFirstFrameReady={isFirstFrameReady}
@@ -208,7 +182,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           interactive={!reducedMotion}
           className="h-full w-full"
         />
-        {/* Soft twilight edge blend strictly on compact/portrait layouts */}
+        {/* Subtle vertical edge feather strictly on compact layouts, keeping center razor sharp */}
         <div
           aria-hidden="true"
           className="kc-canvas-stage-blend pointer-events-none absolute inset-0 lg:hidden"
@@ -221,62 +195,64 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         className="kc-hero-scrim-desktop pointer-events-none absolute inset-0 z-10 hidden lg:block"
       />
 
-      {/* Mobile / Portrait Tablet top headline (unobstructed above building canvas) */}
-      <div className="order-1 relative z-20 px-4 pb-2 pt-[calc(var(--kc-header-h)+14px)] sm:px-6 lg:hidden">
-        <p className="mb-2 inline-flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#D5AF79]">
-          <span aria-hidden="true" className="h-px w-5 bg-[#B88A55]" />
+      {/* Mobile / Portrait Tablet top headline (visual mirror; single semantic h1 lives in HeroStory) */}
+      <div className="order-1 relative z-20 px-4 pb-2.5 pt-[calc(var(--kc-header-h)+12px)] sm:px-6 lg:hidden">
+        <p className="mb-1.5 inline-flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#D5AF79]">
+          <span aria-hidden="true" className="h-px w-4 bg-[#B88A55]" />
           <span>
-            0{activeStage.index + 1} · {activeStage.label}
+            {activeStage.index === 0
+              ? 'Khan Constructions'
+              : `0${activeStage.index + 1} · ${activeStage.label}`}
           </span>
         </p>
-        {!isDesktop ? (
-          <h1 className="kc-font-display kc-hero-text-shadow text-[clamp(1.7rem,6.6vw,2.65rem)] font-bold leading-[1.06] tracking-[-0.025em]">
-            <span className="block text-[#F4F1EB]">{activeStage.headlinePrimary}</span>
-            <span className="block text-[#D5AF79]">{activeStage.headlineAccent}</span>
-          </h1>
-        ) : (
-          <p
-            aria-hidden="true"
-            className="kc-font-display kc-hero-text-shadow text-[clamp(1.7rem,6.6vw,2.65rem)] font-bold leading-[1.06] tracking-[-0.025em]"
-          >
-            <span className="block text-[#F4F1EB]">{activeStage.headlinePrimary}</span>
-            <span className="block text-[#D5AF79]">{activeStage.headlineAccent}</span>
-          </p>
-        )}
+        <p
+          aria-hidden="true"
+          className="kc-font-display kc-hero-text-shadow text-[clamp(1.65rem,6.5vw,2.6rem)] font-bold leading-[1.06] tracking-[-0.025em]"
+        >
+          <span className="block text-[#F4F1EB]">{activeStage.headlinePrimary}</span>
+          <span className="block text-[#D5AF79]">{activeStage.headlineAccent}</span>
+        </p>
       </div>
 
-      {/* Desktop left typography overlay + Mobile / Portrait Tablet supporting text & CTA */}
-      <div className="order-3 relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-4 pt-3 sm:px-6 lg:order-none lg:px-10 lg:pt-[var(--kc-header-h)] xl:px-14">
-        {/* Desktop full storytelling stack (owns single semantic h1 on lg+) */}
+      {/* Desktop left typography overlay + Mobile supporting text & CTA (grounded cleanly beneath image) */}
+      <div className="order-3 relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-start px-4 pb-2 pt-3.5 sm:px-6 sm:pt-5 lg:order-none lg:justify-center lg:px-10 lg:pb-0 lg:pt-[var(--kc-header-h)] xl:px-14">
+        {/* Desktop full storytelling stack (owns single semantic h1 deterministically for SSR & hydration) */}
         <div className="hidden lg:block lg:max-w-[600px]">
           <HeroStory
             activeStageIndex={activeStageIndex}
             onStartProject={onStartProject}
             layout="desktop"
-            useSemanticHeading={isDesktop}
+            useSemanticHeading={true}
           />
         </div>
 
-        {/* Compact lower body block */}
+        {/* Compact lower body block tightly attached below image */}
         <div className="flex flex-col items-start lg:hidden">
           {activeStage.supporting && (
             <p className="text-[14px] font-semibold leading-snug text-[#F4F1EB] sm:text-[15.5px]">
               {activeStage.supporting}
             </p>
           )}
-          <p className="mt-1.5 max-w-[440px] text-[13.5px] leading-relaxed text-[#F4F1EB]/80 sm:text-[14.5px]">
+          <p className="max-w-[460px] text-[13.5px] leading-relaxed text-[#F4F1EB]/82 sm:text-[14.5px]">
             {activeStage.description}
           </p>
 
+          <p className="mt-2.5 text-[12px] font-medium tracking-[0.06em] text-[#D5AF79]/90">
+            30+ Years · 500+ Projects · Latur, Maharashtra
+          </p>
+
           <div className="mt-4">
-            <button
-              type="button"
-              onClick={onStartProject}
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                onStartProject();
+              }}
               className="kc-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-[2px] px-5 py-2.5 text-[13.5px] font-semibold"
             >
               <span>{activeStage.ctaLabel ?? 'Discuss Your Project'}</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </a>
           </div>
         </div>
       </div>
