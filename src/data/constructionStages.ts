@@ -98,7 +98,7 @@ export const CONSTRUCTION_STAGES: readonly ConstructionStage[] = [
     label: 'Completion',
     headlinePrimary: 'Built to Last',
     headlineAccent: 'Generations.',
-    supporting: '30+ years of experience. 300+ projects completed.',
+    supporting: '30+ years of experience. 100+ projects completed.',
     description:
       'Complete construction solutions, from foundation to final handover.',
     ctaLabel: 'Start Your Project',

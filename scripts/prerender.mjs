@@ -56,7 +56,7 @@ async function main() {
     'Khan Constructions',
     'Ismail Khan',
     '30+ Years',
-    '300+',
+    '100+',
     '+91 9730785397',
     'Teli Galli, Latur, Maharashtra, India',
     'Commercial Construction',

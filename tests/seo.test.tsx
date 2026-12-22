@@ -30,7 +30,7 @@ describe('SSR Prerender & Semantic SEO Integrity', () => {
     // Real business facts and new capabilities visible immediately in SSR HTML
     expect(html).toContain('Ismail Khan');
     expect(html).toContain('30+ Years');
-    expect(html).toContain('300+');
+    expect(html).toContain('100+');
     expect(html).toContain('Teli Galli, Latur, Maharashtra, India');
     expect(html).toContain('Commercial Construction');
     expect(html).toContain('Excavation and Foundation');

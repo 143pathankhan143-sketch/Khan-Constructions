@@ -145,7 +145,7 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
               className="kc-font-display mt-5 text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#F4F1EB]"
             >
               <CountUp
-                to={300}
+                to={100}
                 suffix="+"
                 mode="count"
                 easing="easeOut"
@@ -198,7 +198,7 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
           <div className="bg-[#15171C] px-6 py-7">
             <p className="kc-font-display text-[clamp(2rem,3vw,2.6rem)] font-bold leading-none text-[#F4F1EB]">
               <CountUp
-                to={300}
+                to={100}
                 suffix="+"
                 mode="roll"
                 easing="easeOut"
