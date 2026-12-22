@@ -112,7 +112,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     const handle = createHeroTimeline({
       trigger: heroRef.current,
       scrollMultiplier: 4,
-      scrub: 0.45,
+      scrub: 0.12,
       onProgress: handleProgress,
     });
     timelineRef.current = handle;

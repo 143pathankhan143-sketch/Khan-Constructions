@@ -31,6 +31,8 @@ export interface FrameLoaderOptions {
   totalFrames?: number;
   basePath?: string;
   maxConcurrency?: number;
+  /** Optional compressed WebP Blob cache budget (bytes avg ~115 KB/frame). */
+  maxBlobCache?: number;
   fetcher?: (url: string, signal: AbortSignal) => Promise<DecodedFrameSource>;
 }
 
@@ -159,6 +161,8 @@ export class FrameLoader {
   private readonly cache: FrameCache;
   private readonly basePath: string;
   private readonly maxConcurrency: number;
+  private readonly maxBlobCache: number;
+  private readonly hasCustomFetcher: boolean;
   private readonly fetcher: (url: string, signal: AbortSignal) => Promise<DecodedFrameSource>;
 
   private totalFrames: number;
@@ -169,6 +173,9 @@ export class FrameLoader {
   private protectedFrames = new Set<number>([1]);
   private disposed = false;
 
+  /** Tier-1 compressed WebP Blob cache: keeps evicted frames decodable in ~2–5ms with zero network stall. */
+  private readonly blobCache = new Map<number, Blob>();
+  private readonly blobInFlight = new Map<number, Promise<Blob | null>>();
   private readonly inFlight = new Map<number, Promise<CachedFrame | null>>();
   private readonly queue: QueuedTask[] = [];
   private readonly abortControllers = new Map<number, AbortController>();
@@ -181,7 +188,104 @@ export class FrameLoader {
     this.totalFrames = options.totalFrames ?? DEFAULT_TOTAL_FRAMES;
     this.basePath = options.basePath ?? DEFAULT_MANIFEST.basePath;
     this.maxConcurrency = Math.max(1, options.maxConcurrency ?? 4);
+    this.maxBlobCache = Math.max(0, options.maxBlobCache ?? 0);
+    this.hasCustomFetcher = Boolean(options.fetcher);
     this.fetcher = options.fetcher ?? defaultDecodeFrame;
+  }
+
+  private storeBlob(frameIndex: number, blob: Blob): void {
+    if (this.maxBlobCache <= 0) return;
+    if (this.blobCache.has(frameIndex)) {
+      this.blobCache.delete(frameIndex);
+    } else if (this.blobCache.size >= this.maxBlobCache) {
+      // Evict the blob farthest from the current scroll target (never evict frame 1)
+      let evictKey: number | null = null;
+      let maxDist = -1;
+      for (const key of this.blobCache.keys()) {
+        if (key === 1 || key === this.targetFrame) continue;
+        const dist = Math.abs(key - this.targetFrame);
+        if (dist > maxDist) {
+          maxDist = dist;
+          evictKey = key;
+        }
+      }
+      if (evictKey !== null) {
+        this.blobCache.delete(evictKey);
+      }
+    }
+    this.blobCache.set(frameIndex, blob);
+  }
+
+  private async fetchAndDecodeWithBlobCache(
+    frameIndex: number,
+    url: string,
+    signal: AbortSignal,
+  ): Promise<DecodedFrameSource> {
+    if (this.hasCustomFetcher || this.maxBlobCache <= 0 || typeof createImageBitmap !== 'function') {
+      return this.fetcher(url, signal);
+    }
+
+    let blob = this.blobCache.get(frameIndex) ?? null;
+    if (!blob) {
+      const pending = this.blobInFlight.get(frameIndex);
+      if (pending) {
+        blob = await pending;
+      } else {
+        const fetchPromise = fetch(url, { signal, cache: 'force-cache' })
+          .then(async (response) => {
+            if (!response.ok) {
+              throw new Error(`Failed to fetch frame (${response.status}): ${url}`);
+            }
+            const data = await response.blob();
+            this.storeBlob(frameIndex, data);
+            return data;
+          })
+          .finally(() => {
+            this.blobInFlight.delete(frameIndex);
+          });
+        this.blobInFlight.set(frameIndex, fetchPromise);
+        blob = await fetchPromise;
+      }
+    }
+
+    if (!blob) {
+      throw new Error(`Missing blob for frame ${frameIndex}`);
+    }
+    if (signal.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    return createImageBitmap(blob);
+  }
+
+  /** Background network-only prefetch into Tier-1 compressed Blob cache (low GPU RAM). */
+  async prefetchBlob(frameIndex: number): Promise<void> {
+    if (
+      this.disposed ||
+      this.hasCustomFetcher ||
+      this.maxBlobCache <= 0 ||
+      typeof createImageBitmap !== 'function'
+    ) {
+      return;
+    }
+    const safeIndex = Math.round(frameIndex);
+    if (safeIndex < 1 || safeIndex > this.totalFrames) return;
+    if (this.blobCache.has(safeIndex) || this.blobInFlight.has(safeIndex)) return;
+
+    const url = formatFramePath(safeIndex, this.basePath);
+    const controller = new AbortController();
+    const promise = fetch(url, { signal: controller.signal, cache: 'force-cache' })
+      .then(async (response) => {
+        if (!response.ok || this.disposed) return null;
+        const data = await response.blob();
+        if (!this.disposed) this.storeBlob(safeIndex, data);
+        return data;
+      })
+      .catch(() => null)
+      .finally(() => {
+        this.blobInFlight.delete(safeIndex);
+      });
+    this.blobInFlight.set(safeIndex, promise);
+    await promise;
   }
 
   setTotalFrames(totalFrames: number): void {
@@ -324,7 +428,11 @@ export class FrameLoader {
         this.abortControllers.set(frameIndex, controller);
 
         try {
-          const source = await this.fetcher(url, controller.signal);
+          const source = await this.fetchAndDecodeWithBlobCache(
+            frameIndex,
+            url,
+            controller.signal,
+          );
           this.abortControllers.delete(frameIndex);
 
           if (this.disposed) {
@@ -385,5 +493,7 @@ export class FrameLoader {
       task?.resolve(null);
     }
     this.inFlight.clear();
+    this.blobInFlight.clear();
+    this.blobCache.clear();
   }
 }
