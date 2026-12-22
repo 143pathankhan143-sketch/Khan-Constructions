@@ -117,8 +117,6 @@ export class CanvasRenderer {
 
     const ctx = this.ctx;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.fillStyle = '#0D0E12';
-    ctx.fillRect(0, 0, this.cssWidth, this.cssHeight);
 
     const drawRect = computeCanvasDrawRect(
       this.cssWidth,
@@ -133,8 +131,19 @@ export class CanvasRenderer {
       },
     );
 
+    // Skip full-canvas fill when the image already covers every pixel
+    const coversAll =
+      drawRect.x <= 0 &&
+      drawRect.y <= 0 &&
+      drawRect.x + drawRect.width >= this.cssWidth &&
+      drawRect.y + drawRect.height >= this.cssHeight;
+    if (!coversAll) {
+      ctx.fillStyle = '#0D0E12';
+      ctx.fillRect(0, 0, this.cssWidth, this.cssHeight);
+    }
+
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = 'medium';
     ctx.drawImage(
       frame.source,
       drawRect.x,

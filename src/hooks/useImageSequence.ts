@@ -16,9 +16,12 @@ import { buildPrefetchWindow, clamp } from '../lib/frameMapping';
 
 interface DeviceProfile {
   cacheSize: number;
+  maxBlobCache: number;
   concurrency: number;
   prefetchAhead: number;
   prefetchBehind: number;
+  warmAllBlobs: boolean;
+  isSlowNet: boolean;
 }
 
 function detectDeviceProfile(): DeviceProfile {
@@ -37,21 +40,49 @@ function detectDeviceProfile(): DeviceProfile {
     nav?.connection?.effectiveType === 'slow-2g' ||
     nav?.connection?.effectiveType === '3g';
 
-  if (isNarrow || lowMemory || slowNet) {
+  if (slowNet) {
     return {
-      cacheSize: 8,
-      concurrency: 2,
-      prefetchAhead: slowNet ? 2 : 4,
-      prefetchBehind: 2,
+      cacheSize: 12,
+      maxBlobCache: 32,
+      concurrency: 3,
+      prefetchAhead: 6,
+      prefetchBehind: 3,
+      warmAllBlobs: false,
+      isSlowNet: true,
+    };
+  }
+
+  if (isNarrow || lowMemory) {
+    return {
+      cacheSize: 20,
+      maxBlobCache: 80,
+      concurrency: 4,
+      prefetchAhead: 10,
+      prefetchBehind: 4,
+      warmAllBlobs: false,
+      isSlowNet: false,
     };
   }
 
   return {
-    cacheSize: 18,
-    concurrency: 4,
-    prefetchAhead: 8,
-    prefetchBehind: 3,
+    cacheSize: 48,
+    maxBlobCache: 240,
+    concurrency: 6,
+    prefetchAhead: 18,
+    prefetchBehind: 8,
+    warmAllBlobs: true,
+    isSlowNet: false,
   };
+}
+
+function buildEvenMilestones(totalFrames: number, count: number): number[] {
+  if (count <= 1) return [1];
+  const set = new Set<number>([1, 22, 133, 198, totalFrames]);
+  const step = (totalFrames - 1) / (count - 1);
+  for (let i = 0; i < count; i++) {
+    set.add(Math.min(totalFrames, Math.max(1, Math.round(1 + i * step))));
+  }
+  return Array.from(set).sort((a, b) => a - b);
 }
 
 export interface UseImageSequenceResult {
@@ -228,6 +259,7 @@ export function useImageSequence(options: {
       totalFrames: DEFAULT_MANIFEST.totalFrames,
       basePath: DEFAULT_MANIFEST.basePath,
       maxConcurrency: profile.concurrency,
+      maxBlobCache: profile.maxBlobCache,
     });
 
     rendererRef.current = renderer;
@@ -238,6 +270,7 @@ export function useImageSequence(options: {
     renderer.resize();
 
     let cancelled = false;
+    let warmupTimerId: number | null = null;
 
     // Prioritize first visible frame immediately
     const startFrame = clamp(Math.round(latestTargetRef.current), 1, DEFAULT_TOTAL_FRAMES);
@@ -256,13 +289,41 @@ export function useImageSequence(options: {
         }
       }
 
-      // Warm up a small cache-budget-aware set of milestone keyframes so fast jumps stay crisp
-      const keyframes =
-        profile.cacheSize <= 10 ? KEYFRAME_PREFETCH_MOBILE : KEYFRAME_PREFETCH_DESKTOP;
-      for (const kf of keyframes) {
+      // Warm up evenly spaced milestone keyframes across 1..240 so rapid jumps stay crisp
+      const baseKeyframes =
+        profile.cacheSize <= 20
+          ? KEYFRAME_PREFETCH_MOBILE
+          : KEYFRAME_PREFETCH_DESKTOP;
+      const evenKeyframes = buildEvenMilestones(
+        manifestRef.current.totalFrames,
+        profile.isSlowNet ? 6 : profile.warmAllBlobs ? 16 : 10,
+      );
+      const warmupSet = new Set<number>([...baseKeyframes, ...evenKeyframes]);
+      for (const kf of warmupSet) {
         if (kf <= manifestRef.current.totalFrames && !cache.has(kf)) {
           void loader.requestFrame(kf, { priority: 'low' });
         }
+      }
+
+      // Gently warm compressed WebP Blobs in background on desktop/Wi-Fi (zero GPU RAM bloat)
+      if (profile.warmAllBlobs) {
+        const total = manifestRef.current.totalFrames;
+        const backgroundFrames: number[] = [];
+        for (let i = 1; i <= total; i++) {
+          if (!warmupSet.has(i)) backgroundFrames.push(i);
+        }
+        let cursor = 0;
+        const pumpBlobWarmup = () => {
+          if (cancelled || cursor >= backgroundFrames.length) return;
+          const batch = backgroundFrames.slice(cursor, cursor + 3);
+          cursor += batch.length;
+          void Promise.all(batch.map((idx) => loader.prefetchBlob(idx))).then(() => {
+            if (!cancelled && cursor < backgroundFrames.length) {
+              warmupTimerId = window.setTimeout(pumpBlobWarmup, 40);
+            }
+          });
+        };
+        warmupTimerId = window.setTimeout(pumpBlobWarmup, 250);
       }
     });
 
@@ -290,6 +351,10 @@ export function useImageSequence(options: {
 
     return () => {
       cancelled = true;
+      if (warmupTimerId !== null) {
+        window.clearTimeout(warmupTimerId);
+        warmupTimerId = null;
+      }
       if (pendingRafRef.current !== null) {
         window.cancelAnimationFrame(pendingRafRef.current);
         pendingRafRef.current = null;
