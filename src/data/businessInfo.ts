@@ -13,7 +13,7 @@ export const BUSINESS_INFO = {
   owner: 'Ismail Khan',
   role: 'Construction Contractor',
   experience: '30+ Years',
-  completedProjects: '300+',
+  completedProjects: '100+',
   phoneDisplay: '+91 9730785397',
   phoneHref: 'tel:+919730785397',
   whatsappNumber: '919730785397',

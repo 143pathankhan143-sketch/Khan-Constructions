@@ -14,7 +14,7 @@ Five primary header navigation items are live sections with `IntersectionObserve
    - All **20 exact verified services** listed with hairline architectural borders, Lucide icons, concise factual scope summaries, and direct per-service WhatsApp links + `"Request Inquiry"` button that pre-selects the service inside the Contact composer.
    - Underline category filter tabs: `All Services (20)`, `Construction & Finishing (8)`, `Planning & Estimation (5)`, `Site & Quality Control (7)`.
 2. **Projects / Real Portfolio (`#projects` — `src/sections/ProjectsShowcaseSection.tsx`, `src/data/portfolio.ts`)**
-   - Verified track record strip (`30+ Years`, `300+`, `Latur, Maharashtra`) — zero invented client names or unverified reviews.
+   - Verified track record strip (`30+ Years`, `100+`, `Latur, Maharashtra`) — zero invented client names or unverified reviews.
    - Curated 12-item real portfolio extracted from `Construction images.zip` (`1.81 MB` optimized in `public/assets/portfolio/`): **Completed Buildings (2)**, **On-Site Execution (7)**, and **3D Elevation Designs (3)** — with exact duplicates and third-party branded images excluded, underline filter tabs, transparent category badges, and a keyboard-accessible uncropped lightbox modal (`Escape`, `ArrowLeft`, `ArrowRight`).
 4. **About (`#about` — `src/sections/AboutSection.tsx`)**
    - Real studio portrait of **Ismail Khan** (`public/assets/founder/ismail-khan.jpg`, `96.8 KB`, optimized from the uploaded root PNG) framed with bronze corner accents (`object-cover object-top`), `30+` badge, `Construction Contractor`, `Teli Galli, Latur, Maharashtra, India`, and `+91 9730785397`.

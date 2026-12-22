@@ -164,7 +164,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
               <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#B88A55]" />
               <span className="font-medium text-[#F4F1EB]">
                 <CountUp
-                  to={300}
+                  to={100}
                   suffix="+"
                   mode="count"
                   easing="easeOut"
