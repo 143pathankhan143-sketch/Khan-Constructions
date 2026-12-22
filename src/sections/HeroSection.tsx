@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { createHeroTimeline, type HeroTimelineHandle } from '../animations/heroTimeline';
+import {
+  createHeroTextTimeline,
+  type HeroTextTimelineHandle,
+} from '../animations/heroTextTimeline';
 import { ConstructionCanvas } from '../components/ConstructionCanvas';
 import { ConstructionProgress } from '../components/ConstructionProgress';
 import { HeroStory } from '../components/HeroStory';
@@ -27,6 +31,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   timelineRef,
 }) => {
   const heroRef = useRef<HTMLElement | null>(null);
+  const heroStoryRef = useRef<HTMLDivElement | null>(null);
+  const heroTextRef = useRef<HeroTextTimelineHandle | null>(null);
   const progressTrackRef = useRef<HTMLDivElement | null>(null);
   const activeStageRef = useRef<number>(0);
   const completedRef = useRef<boolean>(false);
@@ -34,6 +40,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [activeStageIndex, setActiveStageIndex] = useState<number>(0);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [staticPosterFrame, setStaticPosterFrame] = useState<number>(1);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktopViewport(mq.matches);
+    sync();
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', sync);
+      return () => mq.removeEventListener('change', sync);
+    }
+    mq.addListener(sync);
+    return () => mq.removeListener(sync);
+  }, []);
 
   // Sync stage when reduced-motion preference toggles dynamically on client
   useEffect(() => {
@@ -77,6 +97,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       const targetFrame = mapProgressToFrame(progress, totalFramesRef.current);
       requestFrame(targetFrame, direction);
 
+      // Drive unified reversible hero text timeline on the same ScrollTrigger tick
+      heroTextRef.current?.setProgress(progress);
+
       // Update horizontal bronze line directly without triggering React re-renders
       if (progressTrackRef.current) {
         progressTrackRef.current.style.setProperty(
@@ -101,6 +124,36 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     },
     [onStageProgressChange, requestFrame],
   );
+
+  // Mount single unified hero typography timeline before attaching ScrollTrigger
+  useEffect(() => {
+    if (reducedMotion || !isDesktopViewport || !heroStoryRef.current) {
+      heroTextRef.current = null;
+      return;
+    }
+
+    const textHandle = createHeroTextTimeline(heroStoryRef.current, {
+      isDesktop: true,
+      reducedMotion: false,
+    });
+    heroTextRef.current = textHandle;
+
+    // Immediately sync to current ScrollTrigger progress on refresh/restore, or play intro once at top
+    const existingSt = timelineRef.current?.scrollTrigger;
+    const currentP = existingSt ? Math.min(1, Math.max(0, existingSt.progress)) : 0;
+    if (currentP > 0.015) {
+      textHandle.setProgress(currentP);
+    } else {
+      textHandle.playIntroIfTop();
+    }
+
+    return () => {
+      textHandle.destroy();
+      if (heroTextRef.current === textHandle) {
+        heroTextRef.current = null;
+      }
+    };
+  }, [isDesktopViewport, reducedMotion, timelineRef]);
 
   // Mount pinned GSAP ScrollTrigger timeline when motion is allowed
   useEffect(() => {
@@ -196,7 +249,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       />
 
       {/* Mobile / Portrait Tablet top headline (visual mirror; single semantic h1 lives in HeroStory) */}
-      <div className="order-1 relative z-20 px-4 pb-2.5 pt-[calc(var(--kc-header-h)+12px)] sm:px-6 lg:hidden">
+      <div
+        key={`mob-top-${activeStage.id}`}
+        className={`order-1 relative z-20 px-4 pb-2.5 pt-[calc(var(--kc-header-h)+12px)] sm:px-6 lg:hidden ${
+          !reducedMotion && !isDesktopViewport ? 'kc-mobile-stage-enter' : ''
+        }`}
+      >
         <p className="mb-1.5 inline-flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[0.2em] text-[#D5AF79]">
           <span aria-hidden="true" className="h-px w-4 bg-[#B88A55]" />
           <span>
@@ -217,17 +275,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Desktop left typography overlay + Mobile supporting text & CTA (grounded cleanly beneath image) */}
       <div className="order-3 relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-start px-4 pb-2 pt-3.5 sm:px-6 sm:pt-5 lg:order-none lg:justify-center lg:px-10 lg:pb-0 lg:pt-[var(--kc-header-h)] xl:px-14">
         {/* Desktop full storytelling stack (owns single semantic h1 deterministically for SSR & hydration) */}
-        <div className="hidden lg:block lg:max-w-[600px]">
+        <div ref={heroStoryRef} className="hidden lg:block lg:max-w-[600px]">
           <HeroStory
             activeStageIndex={activeStageIndex}
             onStartProject={onStartProject}
             layout="desktop"
             useSemanticHeading={true}
+            scrubControlled={!reducedMotion && isDesktopViewport}
           />
         </div>
 
         {/* Compact lower body block tightly attached below image */}
-        <div className="flex flex-col items-start lg:hidden">
+        <div
+          key={`mob-body-${activeStage.id}`}
+          className={`flex flex-col items-start lg:hidden ${
+            !reducedMotion && !isDesktopViewport ? 'kc-mobile-stage-enter' : ''
+          }`}
+        >
           {activeStage.supporting && (
             <p className="text-[14px] font-semibold leading-snug text-[#F4F1EB] sm:text-[15.5px]">
               {activeStage.supporting}
@@ -251,7 +315,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               className="kc-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-[2px] px-5 py-2.5 text-[13.5px] font-semibold"
             >
               <span>{activeStage.ctaLabel ?? 'Discuss Your Project'}</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpRight className="kc-btn-arrow h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         </div>

@@ -93,19 +93,13 @@ export const Header: React.FC<HeaderProps> = ({
                 href={item.href}
                 onClick={(e) => handleItemClick(e, item)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative cursor-pointer py-2 text-[14px] font-medium tracking-[0.015em] transition-colors duration-200 ${
+                className={`kc-nav-link cursor-pointer py-2 text-[14px] font-medium tracking-[0.015em] transition-colors duration-[280ms] ${
                   isActive
                     ? 'text-[#F4F1EB]'
                     : 'text-[#F4F1EB]/82 hover:text-[#D5AF79]'
                 }`}
               >
                 {item.label}
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#D5AF79] transition-opacity duration-200 ${
-                    isActive ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
               </a>
             );
           })}
@@ -123,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="kc-btn-outline hidden lg:inline-flex cursor-pointer items-center gap-2 rounded-[2px] px-5 py-2.5 text-[14px] font-medium tracking-[0.01em]"
           >
             <span>Discuss Your Project</span>
-            <ArrowUpRight className="h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
+            <ArrowUpRight className="kc-btn-arrow h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
           </a>
 
           <button

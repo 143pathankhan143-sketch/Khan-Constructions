@@ -13,8 +13,15 @@ import {
   type NavItem,
 } from '../data/businessInfo';
 import { SERVICES } from '../data/services';
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  MOTION_STAGGER,
+  SCROLL_TRIGGERS,
+} from '../animations/motionTokens';
+import { RevealHeading } from './animations/RevealHeading';
+import { RevealText } from './animations/RevealText';
 import { BrandMark } from './BrandMark';
-import { CountUp } from './CountUp';
 import { useFallingFooter } from './FallingText';
 import { ServiceCombobox } from './ServiceCombobox';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -134,45 +141,42 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
               <span>Get in Touch</span>
             </p>
 
-            <h2
+            <RevealHeading
+              as="h2"
               id="contact-heading"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.contactStart}
+              duration={MOTION_DURATION.contactHeading}
+              stagger={MOTION_STAGGER.aboutLines}
+              ease={MOTION_EASE.cinematic}
               className="kc-font-display mt-5 text-[clamp(2.2rem,4.4vw,3.75rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#F4F1EB]"
             >
               Let&apos;s Build{' '}
               <span className="text-[#D5AF79]">Your Future.</span>
-            </h2>
+            </RevealHeading>
 
-            <p className="mt-5 max-w-[480px] text-[15px] leading-relaxed text-[#A5A7AD]">
+            <RevealText
+              as="p"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.contactStart}
+              y={12}
+              duration={MOTION_DURATION.supporting}
+              delay={0.18}
+              ease={MOTION_EASE.soft}
+              className="mt-5 max-w-[480px] text-[15px] leading-relaxed text-[#A5A7AD]"
+            >
               Speak directly with {BUSINESS_INFO.owner} to review approved
               drawings, discuss timelines, estimate costs, or arrange a site
               visit in Latur and surrounding areas.
-            </p>
+            </RevealText>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px] text-[#A5A7AD]">
-              <span className="font-medium text-[#F4F1EB]">
-                <CountUp
-                  to={30}
-                  suffix="+ Years"
-                  mode="count"
-                  easing="easeOut"
-                  duration={2.6}
-                  replayOnHover
-                  reducedMotion={reducedMotion}
-                />{' '}
-                Experience
+              <span className="font-medium tabular-nums text-[#F4F1EB]">
+                {BUSINESS_INFO.experience} Experience
               </span>
               <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#B88A55]" />
-              <span className="font-medium text-[#F4F1EB]">
-                <CountUp
-                  to={100}
-                  suffix="+"
-                  mode="count"
-                  easing="easeOut"
-                  duration={3.0}
-                  replayOnHover
-                  reducedMotion={reducedMotion}
-                />{' '}
-                Completed Projects
+              <span className="font-medium tabular-nums text-[#F4F1EB]">
+                {BUSINESS_INFO.completedProjects} Completed Projects
               </span>
             </div>
 
@@ -193,7 +197,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
               >
                 <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
                 <span>WhatsApp Inquiry</span>
-                <ArrowUpRight className="h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
+                <ArrowUpRight className="kc-btn-arrow h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
               </a>
             </div>
 
@@ -320,7 +324,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
                 >
                   <WhatsAppIcon className="h-4 w-4 shrink-0" />
                   <span>Open in WhatsApp</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowUpRight className="kc-btn-arrow h-4 w-4" aria-hidden="true" />
                 </a>
 
                 <button
@@ -410,9 +414,9 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
                 e.preventDefault();
                 onBackToHero();
               }}
-              className="w-fit cursor-pointer text-[12px] font-medium uppercase tracking-[0.14em] text-[#D5AF79] transition-colors hover:text-[#F4F1EB]"
+              className="kc-back-to-top w-fit cursor-pointer text-[12px] font-medium uppercase tracking-[0.14em] text-[#D5AF79] transition-colors hover:text-[#F4F1EB]"
             >
-              Back to Top ↑
+              Back to Top <span className="kc-top-arrow" aria-hidden="true">↑</span>
             </a>
           </div>
         </div>

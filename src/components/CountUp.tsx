@@ -66,7 +66,7 @@ type Live = {
 };
 
 const CELL = 1.2;
-const STAGGER = 0.07;
+const STAGGER = 0.075;
 const UNITS: [number, string][] = [
   [1e12, 'T'],
   [1e9, 'B'],
