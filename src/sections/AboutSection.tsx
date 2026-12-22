@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, MapPin, Phone } from 'lucide-react';
+import { CountUp } from '../components/CountUp';
 import { BUSINESS_INFO } from '../data/businessInfo';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
@@ -86,7 +87,16 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
                     </div>
                     <div className="text-right shrink-0">
                       <p className="kc-font-display text-[26px] font-extrabold leading-none text-[#D5AF79]">
-                        30+
+                        <CountUp
+                          to={30}
+                          suffix="+"
+                          mode="roll"
+                          easing="easeOut"
+                          duration={2.8}
+                          delay={0.12}
+                          replayOnHover
+                          reducedMotion={reducedMotion}
+                        />
                       </p>
                       <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-[#F4F1EB]/75">
                         Years

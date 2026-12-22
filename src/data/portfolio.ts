@@ -1,6 +1,10 @@
 import { assetUrl } from '../lib/assetUrl';
 
-export type PortfolioCategory = 'all' | 'completed' | 'execution' | 'elevations';
+export type PortfolioCategory =
+  | 'all'
+  | 'completed'
+  | 'rcc'
+  | 'finishing';
 
 export interface PortfolioItem {
   id: string;
@@ -8,7 +12,10 @@ export interface PortfolioItem {
   category: Exclude<PortfolioCategory, 'all'>;
   badgeLabel: string;
   caption: string;
+  /** Full-resolution verified original photograph used in the fullscreen lightbox. */
   src: string;
+  /** Optimized WebP thumbnail used as a lightweight WebGL texture in CircularGallery. */
+  thumb: string;
   alt: string;
   objectPosition?: string;
 }
@@ -18,26 +25,30 @@ export const PORTFOLIO_CATEGORIES: readonly {
   label: string;
   count: number;
 }[] = [
-  { id: 'all', label: 'All Works', count: 12 },
+  { id: 'all', label: 'All Work', count: 14 },
   { id: 'completed', label: 'Completed Buildings', count: 2 },
-  { id: 'execution', label: 'On-Site Execution', count: 7 },
-  { id: 'elevations', label: '3D Elevation Designs', count: 3 },
+  { id: 'rcc', label: 'RCC & Structural Work', count: 5 },
+  { id: 'finishing', label: 'Interior & Finishing', count: 7 },
 ];
 
 /**
- * Curated photographs and 3D architectural elevation designs from `Construction images.zip`.
- * Exact duplicates, low-resolution screenshots, and third-party branded images are excluded.
+ * 14 genuine, watermark-free construction photographs supplied by the owner
+ * in `Construction images.zip`. Exact duplicates, near-duplicate angles,
+ * third-party branded images (#01, #07, #21, #96), ongoing-stage shots,
+ * and 3D renders are excluded from the gallery.
+ * Captions describe only the visibly verifiable construction work.
  */
 export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
-  // Completed Buildings
+  // Completed Buildings (2)
   {
     id: 'completed-apartment-building',
     title: 'Multi-Storey Residential Apartment Building',
     category: 'completed',
     badgeLabel: 'Completed',
     caption:
-      'Brown and ivory exterior facade with glass balconies and landscaped compound wall.',
+      'Completed brown and ivory multi-storey residential facade with glass balconies and compound wall.',
     src: assetUrl('assets/portfolio/completed-apartment-building.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/completed-apartment-building.webp'),
     alt: 'Completed multi-storey residential apartment building with brown and ivory elevation and glass balconies',
     objectPosition: 'object-center',
   },
@@ -47,123 +58,158 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     category: 'completed',
     badgeLabel: 'Completed',
     caption:
-      'Bronze-taupe framed columns, natural stone cladding, steel railings, and recessed lighting.',
+      'Completed two-storey residence with taupe framed columns, stone cladding, steel railings, and recessed lighting.',
     src: assetUrl('assets/portfolio/completed-modern-duplex.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/completed-modern-duplex.webp'),
     alt: 'Completed two-storey modern residence with taupe architectural framing, stone cladding, and steel railings',
     objectPosition: 'object-[50%_28%]',
   },
 
-  // On-Site Execution
-  {
-    id: 'site-plastered-residence',
-    title: 'Exterior Plaster & Perforated Blockwork',
-    category: 'execution',
-    badgeLabel: 'On-Site',
-    caption:
-      'RCC structure with textured grey exterior plaster coat, ventilation jaali detailing, and compound wall.',
-    src: assetUrl('assets/portfolio/completed-plastered-residence.jpg'),
-    alt: 'Multi-storey residential building after exterior grey plastering with perforated architectural blockwork',
-    objectPosition: 'object-[50%_26%]',
-  },
+  // RCC & Structural Work (5)
   {
     id: 'site-rcc-multistorey',
     title: 'Multi-Storey RCC Frame & Shuttering',
-    category: 'execution',
-    badgeLabel: 'On-Site',
+    category: 'rcc',
+    badgeLabel: 'RCC & Structure',
     caption:
-      'Four-level reinforced concrete column-and-slab framework with brickwork infill and upper-slab shuttering.',
+      'Four-level reinforced concrete column-and-slab framework with lower brickwork infill and top-slab timber shuttering.',
     src: assetUrl('assets/portfolio/site-rcc-multistorey.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/site-rcc-multistorey.webp'),
     alt: 'Multi-storey reinforced concrete framework with lower-floor brickwork and top-floor timber shuttering',
     objectPosition: 'object-[50%_30%]',
   },
   {
-    id: 'site-brickwork-scaffolding',
-    title: 'Brickwork & Bamboo Scaffolding Stage',
-    category: 'execution',
-    badgeLabel: 'On-Site',
+    id: 'rcc-columns-shuttering',
+    title: 'RCC Columns & Vertical Starter Rebar',
+    category: 'rcc',
+    badgeLabel: 'RCC & Structure',
     caption:
-      'Brick infill, RCC floor bands, jaali openings, and perimeter scaffolding prior to plastering.',
-    src: assetUrl('assets/portfolio/site-brickwork-scaffolding.jpg'),
-    alt: 'Multi-storey brick masonry building surrounded by bamboo scaffolding during construction',
+      'Ground-floor cast RCC columns and beam shuttering with vertical steel starter bars prepared for the upper storey.',
+    src: assetUrl('assets/portfolio/rcc-columns-shuttering.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/rcc-columns-shuttering.webp'),
+    alt: 'Cast reinforced concrete columns, timber beam shuttering, and extending vertical steel reinforcement bars',
+    objectPosition: 'object-[50%_35%]',
+  },
+  {
+    id: 'rcc-foundation-excavation',
+    title: 'Foundation Excavation & RCC Shell',
+    category: 'rcc',
+    badgeLabel: 'RCC & Structure',
+    caption:
+      'Foundation pit excavation and reinforcement work in front of a two-storey cast RCC residential shell.',
+    src: assetUrl('assets/portfolio/rcc-foundation-excavation.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/rcc-foundation-excavation.webp'),
+    alt: 'Foundation excavation pit and crew working in front of a two-storey RCC structural building shell',
+    objectPosition: 'object-[50%_40%]',
+  },
+  {
+    id: 'rcc-rebar-plinth-masonry',
+    title: 'Column Rebar Cages & Plinth Brickwork',
+    category: 'rcc',
+    badgeLabel: 'RCC & Structure',
+    caption:
+      'Exposed steel column reinforcement cages with stirrups framed cleanly alongside red-brick plinth masonry.',
+    src: assetUrl('assets/portfolio/rcc-rebar-plinth-masonry.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/rcc-rebar-plinth-masonry.webp'),
+    alt: 'Steel column reinforcement cages with stirrups alongside cast concrete plinth beam and brick masonry',
     objectPosition: 'object-center',
   },
   {
-    id: 'site-exterior-plastering',
-    title: 'Residential Exterior Plaster & Layout',
-    category: 'execution',
-    badgeLabel: 'On-Site',
+    id: 'rcc-slab-columns-interior',
+    title: 'Interior RCC Slab, Columns & Staircase',
+    category: 'rcc',
+    badgeLabel: 'RCC & Structure',
     caption:
-      'Two-storey residential front elevation during external plastering and balcony pergola framing.',
-    src: assetUrl('assets/portfolio/site-exterior-plastering.jpg'),
-    alt: 'Two-storey residential structure during exterior plastering with construction crew on site',
+      'Cast RCC slab underside, structural columns, brick infill partitions, and ground-floor staircase core.',
+    src: assetUrl('assets/portfolio/rcc-slab-columns-interior.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/rcc-slab-columns-interior.webp'),
+    alt: 'Interior view of cast reinforced concrete columns, slab soffit, brick partition walls, and staircase',
     objectPosition: 'object-center',
   },
+
+  // Interior & Finishing (7)
   {
-    id: 'site-brick-masonry-team',
-    title: 'Column-Framed Brick Masonry',
-    category: 'execution',
-    badgeLabel: 'On-Site',
+    id: 'site-plastered-residence',
+    title: 'Exterior Plaster & Perforated Blockwork',
+    category: 'finishing',
+    badgeLabel: 'Finishing',
     caption:
-      'Plumb red-brick partition and boundary walls framed cleanly between cast RCC columns.',
-    src: assetUrl('assets/portfolio/site-brick-masonry-team.jpg'),
-    alt: 'Masons laying red brick wall between reinforced concrete columns on an active construction site',
-    objectPosition: 'object-[50%_30%]',
+      'Grey exterior cement plaster finish with perforated jaali ventilation blockwork and plastered compound wall.',
+    src: assetUrl('assets/portfolio/completed-plastered-residence.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/completed-plastered-residence.webp'),
+    alt: 'Multi-storey residential building after exterior grey plastering with perforated architectural blockwork',
+    objectPosition: 'object-[50%_26%]',
   },
   {
     id: 'site-louver-plaster-finish',
     title: 'Textured Plaster & Metal Louvers',
-    category: 'execution',
-    badgeLabel: 'On-Site',
+    category: 'finishing',
+    badgeLabel: 'Finishing',
     caption:
-      'Wave-textured plaster panels, window grilles, rooftop pergola ribs, and vertical balcony louvers.',
+      'Wave-textured plaster panels, window safety grilles, rooftop pergola ribs, and vertical balcony louvers.',
     src: assetUrl('assets/portfolio/site-louver-plaster-finish.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/site-louver-plaster-finish.webp'),
     alt: 'Multi-storey building facade with textured exterior plaster, window grilles, and vertical metal louvers',
     objectPosition: 'object-[50%_30%]',
   },
   {
-    id: 'site-dusk-brickwork',
-    title: 'Residential Masonry at Dusk',
-    category: 'execution',
-    badgeLabel: 'On-Site',
+    id: 'site-exterior-plastering',
+    title: 'Residential Exterior Plaster & Layout',
+    category: 'finishing',
+    badgeLabel: 'Finishing',
     caption:
-      'Multi-storey residential brick masonry with external scaffolding and compound wall foundation.',
-    src: assetUrl('assets/portfolio/site-dusk-brickwork.jpg'),
-    alt: 'Multi-storey brick building with scaffolding and compound wall photographed at dusk',
-    objectPosition: 'object-[50%_40%]',
-  },
-
-  // 3D Elevation Designs
-  {
-    id: 'elevation-villa-pergola',
-    title: 'Modern Villa with Pergola Terrace',
-    category: 'elevations',
-    badgeLabel: '3D Design',
-    caption:
-      'Cantilevered timber-tone pergola roof, corner glazing, and white terrace balustrade.',
-    src: assetUrl('assets/portfolio/elevation-villa-pergola.jpg'),
-    alt: '3D architectural elevation render of a modern two-storey villa with pergola terrace',
+      'Two-storey front elevation during cement plastering, window framing, and balcony overhang finishing.',
+    src: assetUrl('assets/portfolio/site-exterior-plastering.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/site-exterior-plastering.webp'),
+    alt: 'Two-storey residential structure during exterior plastering with construction crew on site',
     objectPosition: 'object-center',
   },
   {
-    id: 'elevation-multi-unit',
-    title: 'Multi-Unit Residence Concept',
-    category: 'elevations',
-    badgeLabel: '3D Design',
+    id: 'finishing-fluted-column',
+    title: 'Stepped Fluted Plaster Pilaster',
+    category: 'finishing',
+    badgeLabel: 'Finishing',
     caption:
-      'Framed white balconies, brick-textured recesses, vertical louver shaft, and ground-level parking.',
-    src: assetUrl('assets/portfolio/elevation-multi-unit.jpg'),
-    alt: '3D architectural elevation render of a modern multi-unit residential building with parking',
+      'Close-up of stepped architectural cement plaster pilaster detailing with sharp recessed groove lines.',
+    src: assetUrl('assets/portfolio/finishing-fluted-column.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/finishing-fluted-column.webp'),
+    alt: 'Close-up architectural plaster pilaster with clean stepped horizontal grooves',
     objectPosition: 'object-center',
   },
   {
-    id: 'elevation-three-storey',
-    title: 'Contemporary Three-Storey Residence',
-    category: 'elevations',
-    badgeLabel: '3D Design',
+    id: 'finishing-brick-staircase',
+    title: 'Brick & Cement Screed Staircase',
+    category: 'finishing',
+    badgeLabel: 'Finishing',
     caption:
-      'Stacked stone cladding accents, dark charcoal balcony frames, glass railings, and stilt parking.',
-    src: assetUrl('assets/portfolio/elevation-three-storey.jpg'),
-    alt: '3D architectural elevation render of a contemporary three-storey residential building with stone accents',
-    objectPosition: 'object-[50%_38%]',
+      'Interior masonry steps finished with leveled cement screed treads and clean aligned brick risers.',
+    src: assetUrl('assets/portfolio/finishing-brick-staircase.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/finishing-brick-staircase.webp'),
+    alt: 'Interior brick staircase steps finished with smooth cement screed treads',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 'finishing-interior-archways',
+    title: 'Interior Arched Openings & Moulding',
+    category: 'finishing',
+    badgeLabel: 'Finishing',
+    caption:
+      'Indoor arched openings with smooth cement wall plastering and framed decorative recess panels.',
+    src: assetUrl('assets/portfolio/finishing-interior-archways.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/finishing-interior-archways.webp'),
+    alt: 'Interior arched openings with moulded cement plaster wall paneling during finishing work',
+    objectPosition: 'object-center',
+  },
+  {
+    id: 'finishing-facade-painting',
+    title: 'Exterior Putty, Painting & Louvers',
+    category: 'finishing',
+    badgeLabel: 'Finishing',
+    caption:
+      'Exterior white putty and painting stage with window louver grille installation from bamboo scaffolding.',
+    src: assetUrl('assets/portfolio/finishing-facade-painting.jpg'),
+    thumb: assetUrl('assets/portfolio/thumbs/finishing-facade-painting.webp'),
+    alt: 'Painters working on a white finished multi-storey exterior facade with horizontal window louvers',
+    objectPosition: 'object-[50%_28%]',
   },
 ];

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ContactCTA } from '../src/components/ContactCTA';
 import { FloatingWhatsApp } from '../src/components/FloatingWhatsApp';
@@ -53,25 +53,29 @@ describe('Phase 3 Finishing Checks', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
-  it('Real On-Site Progression opens exact photo in lightbox with body scroll lock', () => {
+  it('hides removed Build Progression block and opens button-free gesture lightbox closed via Escape', async () => {
     render(
       <ProjectsShowcaseSection reducedMotion={true} onRequestPortfolio={vi.fn()} />,
     );
 
-    // Filter to Completed Buildings first so cross-category progression jump is exercised
-    fireEvent.click(screen.getByRole('tab', { name: /Completed Buildings/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Stage 02.*Exterior Plaster & Jaali/i }));
+    expect(screen.queryByText(/Build Progression/i)).toBeNull();
+    expect(screen.queryByText(/Brickwork to Finish/i)).toBeNull();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Interior & Finishing/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /Exterior Plaster & Perforated Blockwork/i }),
+    );
 
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeVisible();
-    expect(document.body.style.overflow).toBe('hidden');
-    expect(
-      within(dialog).getByRole('heading', { name: /Exterior Plaster & Perforated Blockwork/i }),
-    ).toBeVisible();
+    expect(screen.queryByLabelText('Zoom in')).toBeNull();
+    expect(screen.queryByLabelText('Close')).toBeNull();
 
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.body.style.overflow).toBe('');
+    const container = document.querySelector('.yarl__container') as Element;
+    fireEvent.keyDown(container, { key: 'Escape' });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
   });
 
   it('ContactCTA announces clipboard copy via aria-live status', async () => {

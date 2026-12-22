@@ -76,7 +76,7 @@ describe('HeroStory', () => {
       /Built to Last.*Generations/i,
     );
     expect(
-      screen.getByText(/30\+ years of experience\. 500\+ projects completed\./i),
+      screen.getByText(/30\+ years of experience\. 300\+ projects completed\./i),
     ).toBeVisible();
     expect(screen.getByRole('link', { name: /Start Your Project/i })).toHaveAttribute(
       'href',

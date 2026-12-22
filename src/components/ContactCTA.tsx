@@ -1,8 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
-  ChevronDown,
   Copy,
   MapPin,
   Phone,
@@ -15,10 +14,27 @@ import {
 } from '../data/businessInfo';
 import { SERVICES } from '../data/services';
 import { BrandMark } from './BrandMark';
+import { CountUp } from './CountUp';
+import { useFallingFooter } from './FallingText';
+import { ServiceCombobox } from './ServiceCombobox';
 import { WhatsAppIcon } from './WhatsAppIcon';
+
+const renderFallWords = (text: string) =>
+  text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word, index) => (
+      <Fragment key={`${word}-${index}`}>
+        {index > 0 && ' '}
+        <span data-fall-piece="" className="inline-block whitespace-pre">
+          {word}
+        </span>
+      </Fragment>
+    ));
 
 interface ContactCTAProps {
   selectedService?: string;
+  reducedMotion?: boolean;
   onNavigate: (item: NavItem) => void;
   onBackToHero: () => void;
 }
@@ -30,6 +46,7 @@ interface ContactCTAProps {
  */
 export const ContactCTA: React.FC<ContactCTAProps> = ({
   selectedService,
+  reducedMotion = false,
   onNavigate,
   onBackToHero,
 }) => {
@@ -40,6 +57,20 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
   const [location, setLocation] = useState('Latur, Maharashtra');
   const [notes, setNotes] = useState('');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const footerRef = useRef<HTMLElement>(null);
+
+  useFallingFooter(footerRef, {
+    restoreDelay: 5,
+    gravity: 1,
+    bounciness: 0.3,
+    scatter: 0.45,
+    stagger: 0.035,
+    order: 'random',
+    draggable: true,
+    mouseConstraintStiffness: 0.38,
+    cursorPush: 0.55,
+    reducedMotion,
+  });
 
   useEffect(() => {
     if (selectedService) {
@@ -119,11 +150,29 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
 
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px] text-[#A5A7AD]">
               <span className="font-medium text-[#F4F1EB]">
-                {BUSINESS_INFO.experience} Experience
+                <CountUp
+                  to={30}
+                  suffix="+ Years"
+                  mode="count"
+                  easing="easeOut"
+                  duration={2.6}
+                  replayOnHover
+                  reducedMotion={reducedMotion}
+                />{' '}
+                Experience
               </span>
               <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#B88A55]" />
               <span className="font-medium text-[#F4F1EB]">
-                {BUSINESS_INFO.completedProjects} Completed Projects
+                <CountUp
+                  to={300}
+                  suffix="+"
+                  mode="count"
+                  easing="easeOut"
+                  duration={3.0}
+                  replayOnHover
+                  reducedMotion={reducedMotion}
+                />{' '}
+                Completed Projects
               </span>
             </div>
 
@@ -237,32 +286,13 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="inquiry-service"
-                  className="block text-[11.5px] font-medium uppercase tracking-[0.14em] text-[#A5A7AD]"
-                >
-                  Service Needed
-                </label>
-                <div className="relative mt-2">
-                  <select
-                    id="inquiry-service"
-                    value={service}
-                    onChange={(e) => setService(e.target.value)}
-                    className="w-full appearance-none rounded-[2px] border border-[#303238] bg-[#0D0E12] py-2.5 pl-3.5 pr-10 text-[14px] text-[#F4F1EB] focus:border-[#D5AF79] focus:outline-none"
-                  >
-                    {SERVICES.map((item) => (
-                      <option key={item.id} value={item.title} className="bg-[#0D0E12]">
-                        {item.number} · {item.title}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#D5AF79]"
-                    aria-hidden="true"
-                  />
-                </div>
-              </div>
+              <ServiceCombobox
+                id="inquiry-service"
+                label="Service Needed"
+                services={SERVICES}
+                value={service}
+                onChange={setService}
+              />
 
               <div>
                 <label
@@ -327,14 +357,20 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
         </div>
       </div>
 
-      {/* Full architectural footer */}
-      <footer className="border-t border-[#303238]/80 bg-[#15171C]/70">
+      {/* Full architectural footer — exact disclaimer, nav links & copyright fall on scroll and auto-restore after 5s */}
+      <footer
+        ref={footerRef}
+        className="relative overflow-hidden border-t border-[#303238]/80 bg-[#15171C]/70"
+      >
         <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-10 sm:px-6 md:pb-10 lg:px-10 xl:px-14">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-col gap-3">
               <BrandMark compact />
-              <p className="max-w-[620px] text-[12px] leading-relaxed text-[#A5A7AD]">
-                {BUSINESS_INFO.illustrativeNote}
+              <p
+                data-fall-trigger=""
+                className="w-fit max-w-[620px] select-none text-[12px] leading-relaxed text-[#A5A7AD]"
+              >
+                {renderFallWords(BUSINESS_INFO.illustrativeNote)}
               </p>
             </div>
 
@@ -345,12 +381,16 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.id}
+                  data-fall-piece=""
+                  draggable={false}
                   href={item.href}
+                  onDragStart={(e) => e.preventDefault()}
                   onClick={(e) => {
                     e.preventDefault();
+                    if (footerRef.current?.dataset.phase) return;
                     onNavigate(item);
                   }}
-                  className="cursor-pointer text-[13px] text-[#A5A7AD] transition-colors hover:text-[#D5AF79]"
+                  className="inline-block select-none cursor-pointer text-[13px] text-[#A5A7AD] transition-colors hover:text-[#D5AF79]"
                 >
                   {item.label}
                 </a>
@@ -359,9 +399,10 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
           </div>
 
           <div className="mt-8 flex flex-col gap-3 border-t border-[#303238]/70 pt-6 text-[12px] text-[#A5A7AD] sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              © 2026 {BUSINESS_INFO.company} · {BUSINESS_INFO.owner} ·{' '}
-              {BUSINESS_INFO.address}
+            <p className="select-none">
+              {renderFallWords(
+                `© 2026 ${BUSINESS_INFO.company} · ${BUSINESS_INFO.owner} · ${BUSINESS_INFO.address}`,
+              )}
             </p>
             <a
               href="#hero"

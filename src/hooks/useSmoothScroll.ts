@@ -9,6 +9,8 @@ export interface SmoothScrollController {
   scrollToElement: (selectorOrEl: string | HTMLElement, offset?: number) => void;
   scrollToY: (y: number, immediate?: boolean) => void;
   refresh: () => void;
+  pause: () => void;
+  resume: () => void;
 }
 
 /**
@@ -97,5 +99,13 @@ export function useSmoothScroll(reducedMotion: boolean): SmoothScrollController 
     ScrollTrigger.refresh();
   }, []);
 
-  return { scrollToElement, scrollToY, refresh };
+  const pause = useCallback(() => {
+    lenisRef.current?.stop();
+  }, []);
+
+  const resume = useCallback(() => {
+    lenisRef.current?.start();
+  }, []);
+
+  return { scrollToElement, scrollToY, refresh, pause, resume };
 }
