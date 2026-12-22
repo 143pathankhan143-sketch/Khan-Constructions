@@ -7,7 +7,15 @@ import Zoom from 'yet-another-react-lightbox/plugins/zoom';
 import 'yet-another-react-lightbox/styles.css';
 import 'yet-another-react-lightbox/plugins/captions.css';
 import 'yet-another-react-lightbox/plugins/counter.css';
-import { CircularGallery, type GalleryItem } from '../components/CircularGallery';
+import {
+  CarouselProjectInfo,
+  type CarouselProjectInfoHandle,
+} from '../components/CarouselProjectInfo';
+import {
+  CircularGallery,
+  type GalleryItem,
+  type GalleryScrollSnapshot,
+} from '../components/CircularGallery';
 import {
   MOTION_DURATION,
   SCROLL_TRIGGERS,
@@ -47,6 +55,11 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
   const [webglReady, setWebglReady] = useState(false);
 
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const projectInfoRef = useRef<CarouselProjectInfoHandle>(null);
+
+  const handleScrollProgress = useCallback((snapshot: GalleryScrollSnapshot) => {
+    projectInfoRef.current?.update(snapshot);
+  }, []);
 
   const { ref: sectionRef, isVisible } = useScrollReveal<HTMLElement>(reducedMotion, 0.06);
   const dist = getResponsiveDistances();
@@ -119,10 +132,6 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
   const handleWebGLUnavailable = useCallback(() => {
     setWebglReady(false);
   }, []);
-
-  const activeItem =
-    visibleItems[Math.min(activeSlideIndex, Math.max(0, visibleItems.length - 1))] ??
-    visibleItems[0];
 
   const gridColsClass =
     activeCategory === 'completed'
@@ -324,37 +333,20 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
                 reducedMotion={reducedMotion}
                 onWebGLUnavailable={handleWebGLUnavailable}
                 onActiveChange={setActiveSlideIndex}
+                onScrollProgress={handleScrollProgress}
                 onItemClick={(_, idx) => openPhotoLightbox(idx)}
                 aria-label="Khan Constructions curved photo gallery — drag, swipe, or click any photo"
               />
             </div>
 
-            {/* Borderless, button-free caption for the active slide */}
-            {activeItem && (
-              <div
-                key={activeItem.id}
-                className="mx-auto mt-3 max-w-[680px] px-4 text-center sm:px-6"
-              >
-                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#D5AF79]">
-                  {activeItem.badgeLabel} ·{' '}
-                  {String(activeSlideIndex + 1).padStart(2, '0')} /{' '}
-                  {String(visibleItems.length).padStart(2, '0')}
-                </p>
-                <h3
-                  className={`kc-font-display mt-1.5 text-[18px] font-semibold text-[#F4F1EB] ${
-                    reducedMotion ? '' : 'kc-caption-title-enter'
-                  }`}
-                >
-                  {activeItem.title}
-                </h3>
-                <p
-                  className={`mt-1 text-[13.5px] leading-relaxed text-[#A5A7AD] ${
-                    reducedMotion ? '' : 'kc-caption-desc-enter'
-                  }`}
-                >
-                  {activeItem.caption}
-                </p>
-              </div>
+            {/* Drag-synchronized project counter, status, masked title & SplitText description */}
+            {visibleItems.length > 0 && (
+              <CarouselProjectInfo
+                ref={projectInfoRef}
+                items={visibleItems}
+                activeIndex={activeSlideIndex}
+                reducedMotion={reducedMotion}
+              />
             )}
           </div>
         ) : (
