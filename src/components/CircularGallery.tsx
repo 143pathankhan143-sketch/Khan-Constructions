@@ -9,6 +9,19 @@ export type GalleryItem = {
   alt?: string;
 };
 
+export type GalleryScrollSnapshot = {
+  /** Exact continuous rendered slot (floating point, infinite/circular). */
+  position: number;
+  /** Target slot where drag, momentum, or snap is heading. */
+  target: number;
+  /** Signed velocity in slots per second. */
+  velocity: number;
+  /** True while user is actively dragging with mouse or touch. */
+  isDragging: boolean;
+  /** Total item count in the active carousel collection. */
+  count: number;
+};
+
 export interface CircularGalleryProps extends Omit<HTMLAttributes<HTMLDivElement>, 'style'> {
   items?: GalleryItem[];
   bend?: number;
@@ -32,6 +45,8 @@ export interface CircularGalleryProps extends Omit<HTMLAttributes<HTMLDivElement
   intro?: boolean;
   onItemClick?: (item: GalleryItem, index: number) => void;
   onActiveChange?: (index: number) => void;
+  /** Read-only continuous rendered slot stream driven by the carousel's existing RAF loop. */
+  onScrollProgress?: (snapshot: GalleryScrollSnapshot) => void;
   dpr?: number;
   paused?: boolean;
   reducedMotion?: boolean;
@@ -61,6 +76,7 @@ type Settings = {
   intro: boolean;
   onItemClick?: (item: GalleryItem, index: number) => void;
   onActiveChange?: (index: number) => void;
+  onScrollProgress?: (snapshot: GalleryScrollSnapshot) => void;
   dpr?: number;
   paused?: boolean;
   reducedMotion?: boolean;
@@ -367,6 +383,7 @@ const CircularGallery = ({
   intro = true,
   onItemClick,
   onActiveChange,
+  onScrollProgress,
   dpr,
   paused = false,
   reducedMotion = false,
@@ -407,6 +424,7 @@ const CircularGallery = ({
     intro,
     onItemClick,
     onActiveChange,
+    onScrollProgress,
     dpr,
     paused,
     reducedMotion,
@@ -899,6 +917,16 @@ const CircularGallery = ({
       const metrics = layout();
       draw(metrics);
       placeLabels(metrics);
+      if (s.onScrollProgress) {
+        const spacingSafe = Math.max(state.spacing, 1);
+        s.onScrollProgress({
+          position: state.scroll / spacingSafe,
+          target: state.target / spacingSafe,
+          velocity: state.velocity / spacingSafe,
+          isDragging: state.drag !== null,
+          count: s.items.length,
+        });
+      }
       const moving =
         (s.autoScroll && !reduce) ||
         state.scroll !== state.target ||

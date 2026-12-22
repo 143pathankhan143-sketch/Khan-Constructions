@@ -202,7 +202,7 @@
   transform: translate3d(0, -3px, 0);
 }
 
-/* Subtle desktop project caption editorial rise */
+/* Subtle desktop project caption editorial rise (fallback grid & hover) */
 @keyframes kcCaptionEnter {
   from {
     opacity: 0;
@@ -220,6 +220,30 @@
 
 .kc-caption-desc-enter {
   animation: kcCaptionEnter 460ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+/* Drag-synchronized carousel project info clipping masks */
+.kc-carousel-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.kc-carousel-status-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.kc-carousel-desc-mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
 }
 
 @media (prefers-reduced-motion: reduce) {
