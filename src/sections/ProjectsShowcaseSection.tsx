@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
-import { BUSINESS_INFO } from '../data/businessInfo';
+import { ArrowUpRight } from 'lucide-react';
+import Lightbox from 'yet-another-react-lightbox';
+import Captions from 'yet-another-react-lightbox/plugins/captions';
+import Counter from 'yet-another-react-lightbox/plugins/counter';
+import Zoom from 'yet-another-react-lightbox/plugins/zoom';
+import 'yet-another-react-lightbox/styles.css';
+import 'yet-another-react-lightbox/plugins/captions.css';
+import 'yet-another-react-lightbox/plugins/counter.css';
+import { CircularGallery, type GalleryItem } from '../components/CircularGallery';
+import { CountUp } from '../components/CountUp';
 import {
   PORTFOLIO_CATEGORIES,
   PORTFOLIO_ITEMS,
@@ -13,77 +21,80 @@ interface ProjectsShowcaseSectionProps {
   onRequestPortfolio: () => void;
 }
 
-const BUILD_PROGRESSION = [
-  {
-    step: '01',
-    label: 'Brickwork & Scaffolding',
-    itemId: 'site-brickwork-scaffolding',
-  },
-  {
-    step: '02',
-    label: 'Exterior Plaster & Jaali',
-    itemId: 'site-plastered-residence',
-  },
-  {
-    step: '03',
-    label: 'Louver & Textured Finish',
-    itemId: 'site-louver-plaster-finish',
-  },
-] as const;
-
 /**
- * Curated real project portfolio built from the owner's supplied photographs
- * and 3D architectural elevation designs. Clearly distinguishes completed
- * buildings, on-site execution stages, and 3D elevation concepts.
+ * Authentic construction portfolio powered directly by the official React Bits
+ * WebGL2 Circular Gallery (no enclosing box, no toggle/arrow/zoom buttons) +
+ * gesture-driven Yet Another React Lightbox (pinch/scroll zoom, drag/swipe,
+ * pull-down/backdrop/Escape to close).
+ *
+ * SSR/SEO & No-WebGL safe: prerenders all 14 verified photographs as semantic
+ * <article> cards and falls back silently only when WebGL2 is unavailable.
  */
 export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = ({
   reducedMotion,
   onRequestPortfolio,
 }) => {
   const [activeCategory, setActiveCategory] = useState<PortfolioCategory>('all');
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [webglReady, setWebglReady] = useState(false);
+
   const lastFocusedRef = useRef<HTMLElement | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
   const { ref: sectionRef, isVisible } = useScrollReveal<HTMLElement>(reducedMotion, 0.06);
+
+  // Detect WebGL2 client-side only so SSR & initial hydration match deterministically
+  useEffect(() => {
+    try {
+      const testCanvas = document.createElement('canvas');
+      const gl = testCanvas.getContext('webgl2');
+      if (gl) {
+        setWebglReady(true);
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+    } catch {
+      setWebglReady(false);
+    }
+  }, []);
 
   const visibleItems = useMemo(() => {
     if (activeCategory === 'all') return PORTFOLIO_ITEMS;
     return PORTFOLIO_ITEMS.filter((item) => item.category === activeCategory);
   }, [activeCategory]);
 
-  const progressionItems = useMemo(
+  // Lightweight WebP thumbnails strictly for the WebGL2 circular gallery textures
+  const galleryItems: GalleryItem[] = useMemo(
     () =>
-      BUILD_PROGRESSION.map((entry) => {
-        const item = PORTFOLIO_ITEMS.find((p) => p.id === entry.itemId);
-        return item ? { ...entry, item } : null;
-      }).filter((x): x is NonNullable<typeof x> => x !== null),
-    [],
+      visibleItems.map((item) => ({
+        image: item.thumb,
+        text: item.title,
+        description: item.caption,
+        alt: item.alt,
+      })),
+    [visibleItems],
   );
 
-  const openLightbox = useCallback((index: number, triggerEl?: HTMLElement | null) => {
+  // Original full-resolution JPGs loaded on demand inside the gesture lightbox
+  const photoSlides = useMemo(
+    () =>
+      visibleItems.map((item) => ({
+        src: item.src,
+        alt: item.alt,
+        title: `${item.badgeLabel} — ${item.title}`,
+        description: item.caption,
+      })),
+    [visibleItems],
+  );
+
+  const openPhotoLightbox = useCallback((index: number, triggerEl?: HTMLElement | null) => {
     lastFocusedRef.current =
-      triggerEl ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
-    setSelectedIndex(index);
+      triggerEl ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    setLightboxIndex(index);
   }, []);
 
-  const openById = useCallback(
-    (itemId: string, triggerEl?: HTMLElement | null) => {
-      const idxInVisible = visibleItems.findIndex((p) => p.id === itemId);
-      if (idxInVisible >= 0) {
-        openLightbox(idxInVisible, triggerEl);
-        return;
-      }
-      setActiveCategory('all');
-      const idxInAll = PORTFOLIO_ITEMS.findIndex((p) => p.id === itemId);
-      if (idxInAll >= 0) {
-        openLightbox(idxInAll, triggerEl);
-      }
-    },
-    [openLightbox, visibleItems],
-  );
-
-  const closeModal = useCallback(() => {
-    setSelectedIndex(null);
+  const closeLightbox = useCallback(() => {
+    setLightboxIndex(null);
     const toRestore = lastFocusedRef.current;
     lastFocusedRef.current = null;
     if (toRestore) {
@@ -91,47 +102,24 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
     }
   }, []);
 
-  const showPrev = useCallback(() => {
-    setSelectedIndex((prev) =>
-      prev === null ? null : (prev - 1 + visibleItems.length) % visibleItems.length,
-    );
-  }, [visibleItems.length]);
-  const showNext = useCallback(() => {
-    setSelectedIndex((prev) =>
-      prev === null ? null : (prev + 1) % visibleItems.length,
-    );
-  }, [visibleItems.length]);
-
-  useEffect(() => {
-    if (selectedIndex === null) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeModal();
-      if (event.key === 'ArrowLeft') showPrev();
-      if (event.key === 'ArrowRight') showNext();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [closeModal, selectedIndex, showNext, showPrev]);
-
   const handleCategoryChange = (category: PortfolioCategory) => {
     setActiveCategory(category);
-    setSelectedIndex(null);
+    setActiveSlideIndex(0);
+    setLightboxIndex(null);
   };
 
+  const handleWebGLUnavailable = useCallback(() => {
+    setWebglReady(false);
+  }, []);
+
   const activeItem =
-    selectedIndex !== null ? visibleItems[selectedIndex] ?? null : null;
+    visibleItems[Math.min(activeSlideIndex, Math.max(0, visibleItems.length - 1))] ??
+    visibleItems[0];
 
   const gridColsClass =
     activeCategory === 'completed'
       ? 'grid-cols-1 sm:grid-cols-2'
-      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 
   return (
     <section
@@ -140,7 +128,7 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
       aria-labelledby="projects-heading"
       className="relative scroll-mt-[64px] border-t border-[#303238] bg-[#0D0E12] md:scroll-mt-[76px]"
     >
-      <div className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 md:py-24 lg:px-10 lg:py-28 xl:px-14">
+      <div className="mx-auto max-w-[1440px] px-4 pt-20 sm:px-6 md:pt-24 lg:px-10 lg:pt-28 xl:px-14">
         {/* Header */}
         <div
           className={`flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between kc-reveal ${
@@ -156,14 +144,23 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
               id="projects-heading"
               className="kc-font-display mt-5 text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#F4F1EB]"
             >
-              500+ Completed Projects.{' '}
+              <CountUp
+                to={300}
+                suffix="+"
+                mode="count"
+                easing="easeOut"
+                duration={3.0}
+                reducedMotion={reducedMotion}
+              />{' '}
+              Completed Projects.{' '}
               <span className="text-[#D5AF79]">Decades of Trust.</span>
             </h2>
           </div>
 
           <div className="flex flex-col items-start gap-3 lg:items-end">
-            <p className="max-w-[400px] text-[14.5px] leading-relaxed text-[#A5A7AD] lg:text-right">
-              Completed residences, active site works, and architectural 3D elevations.
+            <p className="max-w-[420px] text-[14.5px] leading-relaxed text-[#A5A7AD] lg:text-right">
+              Authentic site photographs covering completed residences, RCC structure,
+              and finishing works.
             </p>
             <a
               href="#contact"
@@ -183,7 +180,16 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
         <div className="mt-12 grid grid-cols-1 gap-px border border-[#303238] bg-[#303238] sm:grid-cols-3">
           <div className="bg-[#15171C] px-6 py-7">
             <p className="kc-font-display text-[clamp(2rem,3vw,2.6rem)] font-bold leading-none text-[#D5AF79]">
-              {BUSINESS_INFO.experience}
+              <CountUp
+                to={30}
+                suffix="+ Years"
+                mode="roll"
+                easing="easeOut"
+                duration={2.9}
+                delay={0.08}
+                replayOnHover
+                reducedMotion={reducedMotion}
+              />
             </p>
             <p className="mt-2.5 text-[13px] uppercase tracking-[0.14em] text-[#A5A7AD]">
               Contracting Experience
@@ -191,7 +197,16 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
           </div>
           <div className="bg-[#15171C] px-6 py-7">
             <p className="kc-font-display text-[clamp(2rem,3vw,2.6rem)] font-bold leading-none text-[#F4F1EB]">
-              {BUSINESS_INFO.completedProjects}
+              <CountUp
+                to={300}
+                suffix="+"
+                mode="roll"
+                easing="easeOut"
+                duration={3.3}
+                delay={0.22}
+                replayOnHover
+                reducedMotion={reducedMotion}
+              />
             </p>
             <p className="mt-2.5 text-[13px] uppercase tracking-[0.14em] text-[#A5A7AD]">
               Completed Projects
@@ -207,62 +222,11 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
           </div>
         </div>
 
-        {/* Real 3-stage site progression highlight */}
-        {progressionItems.length === 3 && (
-          <div className="mt-10 border border-[#303238] bg-[#15171C]/65 p-5 sm:p-6">
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#D5AF79]">
-                Build Progression
-              </p>
-              <h3 className="kc-font-display mt-1.5 text-[19px] font-bold text-[#F4F1EB] sm:text-[21px]">
-                Brickwork to Finish
-              </h3>
-            </div>
-
-            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-              {progressionItems.map(({ step, label, item }, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={(e) => openById(item.id, e.currentTarget)}
-                  className="group relative flex cursor-pointer items-center gap-4 border border-[#303238] bg-[#0D0E12] p-2.5 text-left transition-colors hover:border-[#B88A55]"
-                >
-                  <img
-                    src={item.src}
-                    alt={item.alt}
-                    width={160}
-                    height={120}
-                    loading="lazy"
-                    decoding="async"
-                    className={`h-[72px] w-[92px] shrink-0 object-cover ${
-                      item.objectPosition ?? 'object-center'
-                    }`}
-                  />
-                  <div className="min-w-0 flex-1 pr-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B88A55]">
-                      Stage {step}
-                    </p>
-                    <p className="mt-0.5 text-[13.5px] font-medium leading-snug text-[#F4F1EB] group-hover:text-[#D5AF79]">
-                      {label}
-                    </p>
-                  </div>
-                  {idx < progressionItems.length - 1 && (
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="hidden h-4 w-4 shrink-0 text-[#B88A55]/75 md:block"
-                    />
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Underline category filter tabs */}
+        {/* Category filter tabs (zero Curved/Grid toggle buttons) */}
         <div
           role="tablist"
-          aria-label="Filter portfolio by category"
-          className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-b border-[#303238]"
+          aria-label="Filter construction photographs by category"
+          className="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-b border-[#303238]"
         >
           {PORTFOLIO_CATEGORIES.map((category) => {
             const selected = activeCategory === category.id;
@@ -280,7 +244,7 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
                 }`}
               >
                 <span>{category.label}</span>
-                <span className="ml-2 text-[11px] text-[#B88A55]">
+                <span className="ml-1.5 text-[11px] text-[#B88A55]">
                   {String(category.count).padStart(2, '0')}
                 </span>
                 <span
@@ -293,145 +257,160 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
             );
           })}
         </div>
-
-        {/* Curated portfolio grid */}
-        <div
-          role="tabpanel"
-          aria-label={`${activeCategory} portfolio items`}
-          className={`mt-10 grid gap-5 ${gridColsClass}`}
-        >
-          {visibleItems.map((item, index) => (
-            <article
-              key={item.id}
-              className="flex flex-col overflow-hidden border border-[#303238] bg-[#15171C] transition-colors duration-250 hover:border-[#B88A55]"
-            >
-              <button
-                type="button"
-                onClick={(e) => openLightbox(index, e.currentTarget)}
-                className="group flex flex-1 cursor-pointer flex-col text-left"
-              >
-                <div className="relative w-full overflow-hidden bg-[#0D0E12]">
-                  <img
-                    src={item.src}
-                    alt={item.alt}
-                    width={1280}
-                    height={960}
-                    loading="lazy"
-                    decoding="async"
-                    className={`aspect-[4/3] w-full object-cover ${
-                      item.objectPosition ?? 'object-center'
-                    } transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
-                  />
-                  <span
-                    className={`absolute left-3 top-3 rounded-[2px] border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm ${
-                      item.category === 'completed'
-                        ? 'border-[#D5AF79]/75 bg-[#0D0E12]/80 text-[#D5AF79]'
-                        : item.category === 'elevations'
-                          ? 'border-[#F4F1EB]/35 bg-[#0D0E12]/80 text-[#F4F1EB]'
-                          : 'border-[#B88A55]/55 bg-[#0D0E12]/80 text-[#F4F1EB]/92'
-                    }`}
-                  >
-                    {item.badgeLabel}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#F4F1EB]/25 bg-[#0D0E12]/72 text-[#F4F1EB] opacity-85 transition-colors group-hover:border-[#D5AF79] group-hover:text-[#D5AF79]"
-                  >
-                    <Expand className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="kc-font-display text-[17px] font-semibold leading-snug text-[#F4F1EB]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#A5A7AD]">
-                    {item.caption}
-                  </p>
-                </div>
-              </button>
-            </article>
-          ))}
-        </div>
       </div>
 
-      {/* Accessible Lightbox Modal showing uncropped full image */}
-      {activeItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="lightbox-title"
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0D0E12]/94 p-4 backdrop-blur-md sm:p-6"
-          onClick={closeModal}
-        >
-          <div
-            className="relative flex max-h-[92svh] w-full max-w-[1060px] flex-col border border-[#303238] bg-[#15171C]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-[#303238] px-4 py-3 sm:px-6">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.18em] text-[#D5AF79]">
-                  {activeItem.badgeLabel}
-                </p>
-                <h3
-                  id="lightbox-title"
-                  className="kc-font-display text-[17px] font-semibold text-[#F4F1EB] sm:text-[19px]"
-                >
-                  {activeItem.title}
-                </h3>
-              </div>
-
-              <button
-                ref={closeButtonRef}
-                type="button"
-                onClick={closeModal}
-                aria-label="Close image preview"
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[2px] border border-[#303238] text-[#F4F1EB] transition-colors hover:border-[#D5AF79] hover:text-[#D5AF79]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#0D0E12] p-2 sm:p-4">
-              <img
-                src={activeItem.src}
-                alt={activeItem.alt}
-                className="max-h-[68svh] w-auto max-w-full object-contain"
+      {/* Main authentic photo showcase: open full-bleed WebGL2 Circular Gallery with zero box/border */}
+      <div
+        role="tabpanel"
+        aria-label={`${activeCategory} construction photographs`}
+        className="pb-20 pt-8 md:pb-24 lg:pb-28"
+      >
+        {webglReady ? (
+          <div className="w-full">
+            <div className="relative h-[420px] w-full sm:h-[490px] lg:h-[560px]">
+              <CircularGallery
+                items={galleryItems}
+                bend={3}
+                textColor="#F4F1EB"
+                font="600 18px Manrope, sans-serif"
+                scrollSpeed={2}
+                scrollEase={0.05}
+                borderRadius={0.02}
+                itemSize={1.15}
+                itemAspect={0.85}
+                gap={0.15}
+                wave={0.6}
+                fadeEdges={0.12}
+                shadow={0.2}
+                autoScroll={0}
+                grayscale={false}
+                snap={true}
+                openOnClick={false}
+                showTitles={true}
+                intro={!reducedMotion}
+                paused={lightboxIndex !== null}
+                reducedMotion={reducedMotion}
+                onWebGLUnavailable={handleWebGLUnavailable}
+                onActiveChange={setActiveSlideIndex}
+                onItemClick={(_, idx) => openPhotoLightbox(idx)}
+                aria-label="Khan Constructions curved photo gallery — drag, swipe, or click any photo"
               />
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-[#303238] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <p className="text-[13.5px] leading-relaxed text-[#A5A7AD]">
-                {activeItem.caption}
-              </p>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="mr-2 hidden text-[11px] uppercase tracking-[0.12em] text-[#A5A7AD]/75 lg:inline">
-                  ← / → · Esc
-                </span>
-                <button
-                  type="button"
-                  onClick={showPrev}
-                  aria-label="Previous portfolio photo"
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[2px] border border-[#303238] text-[#F4F1EB] transition-colors hover:border-[#D5AF79] hover:text-[#D5AF79]"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <span className="px-2 text-[12px] text-[#A5A7AD]">
-                  {(selectedIndex ?? 0) + 1} / {visibleItems.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={showNext}
-                  aria-label="Next portfolio photo"
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[2px] border border-[#303238] text-[#F4F1EB] transition-colors hover:border-[#D5AF79] hover:text-[#D5AF79]"
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+            {/* Borderless, button-free caption for the active slide */}
+            {activeItem && (
+              <div className="mx-auto mt-3 max-w-[680px] px-4 text-center sm:px-6">
+                <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#D5AF79]">
+                  {activeItem.badgeLabel} ·{' '}
+                  {String(activeSlideIndex + 1).padStart(2, '0')} /{' '}
+                  {String(visibleItems.length).padStart(2, '0')}
+                </p>
+                <h3 className="kc-font-display mt-1.5 text-[18px] font-semibold text-[#F4F1EB]">
+                  {activeItem.title}
+                </h3>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-[#A5A7AD]">
+                  {activeItem.caption}
+                </p>
               </div>
+            )}
+          </div>
+        ) : (
+          /* Silent SSR / No-WebGL2 fallback (ensures SEO & browsers without WebGL2 still see all 14 photos) */
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-14">
+            <div className={`grid gap-5 ${gridColsClass}`}>
+              {visibleItems.map((item, index) => (
+                <article
+                  key={item.id}
+                  className="flex flex-col overflow-hidden border border-[#303238] bg-[#15171C] transition-colors duration-250 hover:border-[#B88A55]"
+                >
+                  <button
+                    type="button"
+                    onClick={(e) => openPhotoLightbox(index, e.currentTarget)}
+                    className="group flex flex-1 cursor-pointer flex-col text-left"
+                  >
+                    <div className="relative w-full overflow-hidden bg-[#0D0E12]">
+                      <img
+                        src={item.thumb}
+                        alt={item.alt}
+                        width={760}
+                        height={570}
+                        loading="lazy"
+                        decoding="async"
+                        className={`aspect-[4/3] w-full object-cover ${
+                          item.objectPosition ?? 'object-center'
+                        } transition-transform duration-500 ease-out group-hover:scale-[1.03]`}
+                      />
+                      <span
+                        className={`absolute left-3 top-3 rounded-[2px] border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm ${
+                          item.category === 'completed'
+                            ? 'border-[#D5AF79]/75 bg-[#0D0E12]/80 text-[#D5AF79]'
+                            : item.category === 'rcc'
+                              ? 'border-[#F4F1EB]/40 bg-[#0D0E12]/80 text-[#F4F1EB]'
+                              : 'border-[#B88A55]/55 bg-[#0D0E12]/80 text-[#F4F1EB]/92'
+                        }`}
+                      >
+                        {item.badgeLabel}
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <h3 className="kc-font-display text-[16px] font-semibold leading-snug text-[#F4F1EB]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2 text-[13px] leading-relaxed text-[#A5A7AD]">
+                        {item.caption}
+                      </p>
+                    </div>
+                  </button>
+                </article>
+              ))}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
+
+      {/* Pure gesture-driven fullscreen viewer (no zoom/prev/next/close buttons) */}
+      <Lightbox
+        open={lightboxIndex !== null}
+        index={lightboxIndex ?? 0}
+        close={closeLightbox}
+        slides={photoSlides}
+        plugins={[Zoom, Counter, Captions]}
+        render={{
+          buttonZoom: () => null,
+          buttonPrev: () => null,
+          buttonNext: () => null,
+          buttonClose: () => null,
+        }}
+        zoom={{
+          maxZoomPixelRatio: 3.5,
+          zoomInMultiplier: 2,
+          doubleTapDelay: 300,
+          doubleClickDelay: 300,
+          doubleClickMaxStops: 2,
+          keyboardMoveDistance: 50,
+          wheelZoomDistanceFactor: 100,
+          pinchZoomDistanceFactor: 100,
+          scrollToZoom: true,
+        }}
+        counter={{
+          container: { style: { top: 'unset', bottom: 16, left: 20 } },
+        }}
+        captions={{
+          showToggle: false,
+          descriptionTextAlign: 'center',
+          descriptionMaxLines: 2,
+        }}
+        controller={{
+          closeOnBackdropClick: true,
+          closeOnPullDown: true,
+          closeOnPullUp: true,
+        }}
+        animation={{
+          fade: reducedMotion ? 0 : 250,
+          swipe: reducedMotion ? 0 : 380,
+          zoom: reducedMotion ? 0 : 300,
+        }}
+      />
     </section>
   );
 };

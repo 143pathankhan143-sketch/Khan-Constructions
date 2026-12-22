@@ -21,7 +21,7 @@ const SECTION_NAV_MAP: Record<string, NavItem['id']> = {
 
 export const App: React.FC = () => {
   const reducedMotion = useReducedMotion();
-  const { scrollToElement, scrollToY } = useSmoothScroll(reducedMotion);
+  const { scrollToElement, scrollToY, pause, resume } = useSmoothScroll(reducedMotion);
   const timelineRef = useRef<HeroTimelineHandle | null>(null);
   const [activeNavId, setActiveNavId] = useState<NavItem['id']>('home');
   const [selectedService, setSelectedService] = useState<string | undefined>(undefined);
@@ -94,6 +94,14 @@ export const App: React.FC = () => {
     [scrollToElement],
   );
 
+  const handleServicesLightboxChange = useCallback(
+    (open: boolean) => {
+      if (open) pause();
+      else resume();
+    },
+    [pause, resume],
+  );
+
   const handleBackToHero = useCallback(() => {
     activeBelowHeroRef.current = false;
     setActiveNavId('home');
@@ -149,6 +157,7 @@ export const App: React.FC = () => {
         <ServicesSection
           reducedMotion={reducedMotion}
           onInquireService={handleInquireService}
+          onLightboxChange={handleServicesLightboxChange}
         />
 
         <ProjectsShowcaseSection
@@ -160,6 +169,7 @@ export const App: React.FC = () => {
 
         <ContactCTA
           selectedService={selectedService}
+          reducedMotion={reducedMotion}
           onNavigate={handleNavigate}
           onBackToHero={handleBackToHero}
         />

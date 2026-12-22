@@ -238,7 +238,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </p>
 
           <p className="mt-2.5 text-[12px] font-medium tracking-[0.06em] text-[#D5AF79]/90">
-            30+ Years · 500+ Projects · Latur, Maharashtra
+            30+ Years · 300+ Projects · Latur, Maharashtra
           </p>
 
           <div className="mt-4">
