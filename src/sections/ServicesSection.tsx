@@ -15,7 +15,17 @@ import Zoom from 'yet-another-react-lightbox/plugins/zoom';
 import 'yet-another-react-lightbox/styles.css';
 import 'yet-another-react-lightbox/plugins/captions.css';
 import 'yet-another-react-lightbox/plugins/counter.css';
-import { CountUp } from '../components/CountUp';
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  MOTION_STAGGER,
+  SCROLL_TRIGGERS,
+  getResponsiveDistances,
+} from '../animations/motionTokens';
+import { createStaggerBatch } from '../animations/staggerReveal';
+import { AnimatedCounter } from '../components/animations/AnimatedCounter';
+import { RevealHeading } from '../components/animations/RevealHeading';
+import { RevealText } from '../components/animations/RevealText';
 import { getWhatsAppHref } from '../data/businessInfo';
 import {
   SERVICES,
@@ -113,58 +123,57 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
     };
   }, [updateIndicator]);
 
-  // GSAP/ScrollTrigger header & initial card reveal with full cleanup
+  // GSAP ScrollTrigger batched card reveal + crisp tab list opacity fade (animates ONLY cards entering viewport)
   useEffect(() => {
     if (reducedMotion || !sectionRef.current) return;
 
+    const dist = getResponsiveDistances();
+    let cleanupBatch: (() => void) | undefined;
+
     const ctx = gsap.context(() => {
-      if (headerRef.current) {
+      if (tabListRef.current) {
         gsap.fromTo(
-          headerRef.current,
-          { opacity: 0, y: 20 },
+          tabListRef.current,
+          { opacity: 0 },
           {
             opacity: 1,
-            y: 0,
-            duration: 0.72,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
+            duration: 0.4,
+            delay: 0.16,
+            ease: MOTION_EASE.soft,
+            clearProps: 'opacity',
             scrollTrigger: {
-              trigger: headerRef.current,
-              start: 'top 86%',
+              trigger: tabListRef.current,
+              start: 'top 90%',
               once: true,
             },
           },
         );
       }
 
-      const initialCards = gridRef.current?.querySelectorAll<HTMLElement>(
-        '[data-service-card]:not([hidden])',
+      const initialCards = Array.from(
+        gridRef.current?.querySelectorAll<HTMLElement>(
+          '[data-service-card]:not([hidden])',
+        ) ?? [],
       );
-      if (initialCards && initialCards.length > 0) {
-        gsap.fromTo(
-          initialCards,
-          { opacity: 0, y: 22 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.62,
-            stagger: 0.07,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: gridRef.current,
-              start: 'top 84%',
-              once: true,
-            },
-          },
-        );
+      if (initialCards.length > 0) {
+        cleanupBatch = createStaggerBatch(initialCards, {
+          start: SCROLL_TRIGGERS.cardsBatchStart,
+          y: dist.cardY,
+          duration: MOTION_DURATION.cardEntrance,
+          stagger: MOTION_STAGGER.cards,
+          ease: MOTION_EASE.primary,
+          batchMax: 6,
+        });
       }
     }, sectionRef);
 
-    return () => ctx.revert();
+    return () => {
+      cleanupBatch?.();
+      ctx.revert();
+    };
   }, [reducedMotion]);
 
-  // Gentle reflow stagger on category switch or expand/collapse
+  // Crisp ~250ms transition on category filter switch or expand/collapse (no long stagger)
   useEffect(() => {
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
@@ -175,20 +184,22 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
       return;
     }
 
-    const cards = gridRef.current.querySelectorAll<HTMLElement>(
-      '[data-service-card]:not([hidden])',
+    const cards = Array.from(
+      gridRef.current.querySelectorAll<HTMLElement>('[data-service-card]:not([hidden])'),
     );
     if (cards.length === 0) return;
 
+    // Prioritize items currently inside/near viewport with a short 250ms transition
+    const dist = getResponsiveDistances();
     const tween = gsap.fromTo(
       cards,
-      { opacity: 0, y: 16 },
+      { opacity: 0, y: Math.min(12, dist.cardTitleY) },
       {
         opacity: 1,
         y: 0,
-        duration: 0.5,
-        stagger: { amount: Math.min(0.45, cards.length * 0.045), from: 'start' },
-        ease: 'power2.out',
+        duration: MOTION_DURATION.filterTransition,
+        stagger: { amount: Math.min(0.14, cards.length * 0.025), from: 'start' },
+        ease: MOTION_EASE.primary,
         clearProps: 'transform,opacity',
       },
     );
@@ -278,30 +289,50 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between"
         >
           <div className="max-w-[640px]">
-            <p className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#C9A66B]">
+            <RevealText
+              as="p"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.servicesStart}
+              y={8}
+              duration={MOTION_DURATION.label}
+              className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#C9A66B]"
+            >
               <span aria-hidden="true" className="h-px w-6 bg-[#C9A66B]/80" />
               <span>
                 Our Services ·{' '}
-                <CountUp
+                <AnimatedCounter
                   to={SERVICES.length}
                   mode="count"
-                  easing="easeOut"
-                  duration={2.2}
+                  duration={1.4}
                   reducedMotion={reducedMotion}
                 />{' '}
                 Capabilities
               </span>
-            </p>
-            <h2
+            </RevealText>
+            <RevealHeading
+              as="h2"
               id="services-heading"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.servicesStart}
+              duration={MOTION_DURATION.sectionHeading}
+              stagger={MOTION_STAGGER.sectionLines}
+              ease={MOTION_EASE.cinematic}
               className="kc-font-display mt-5 text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#F5F5F5]"
             >
               Complete Construction{' '}
               <span className="text-[#C9A66B]">Capabilities.</span>
-            </h2>
+            </RevealHeading>
           </div>
 
-          <div className="max-w-[420px]">
+          <RevealText
+            as="div"
+            reducedMotion={reducedMotion}
+            start={SCROLL_TRIGGERS.servicesStart}
+            y={12}
+            duration={MOTION_DURATION.supporting}
+            delay={0.14}
+            className="max-w-[420px]"
+          >
             <p className="text-[15px] leading-relaxed text-[#B0B3BA]">
               From cost estimates and approved drawings to RCC structure, masonry,
               finishing, and final handover.
@@ -309,7 +340,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             <p className="mt-2 text-[12px] tracking-[0.02em] text-[#B0B3BA]/70">
               Hover or tap any card to view full scope, inquiry options, and photo view.
             </p>
-          </div>
+          </RevealText>
         </div>
 
         {/* Category tabs with animated sliding gold indicator */}
@@ -435,7 +466,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           <p className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#C9A66B]">
                             {SERVICE_CATEGORY_LABELS[service.category]}
                           </p>
-                          <h3 className="kc-font-display mt-1 text-[17.5px] font-bold leading-[1.24] tracking-[-0.015em] text-[#F5F5F5] sm:text-[18.5px]">
+                          <h3 className="kc-service-front-title kc-font-display mt-1 text-[17.5px] font-bold leading-[1.24] tracking-[-0.015em] text-[#F5F5F5] sm:text-[18.5px]">
                             {service.title}
                           </h3>
                         </div>
@@ -499,9 +530,10 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           e.preventDefault();
                           onInquireService(service.title);
                         }}
-                        className="inline-flex cursor-pointer items-center text-[12.5px] font-semibold text-[#E4C58F] transition-colors hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:underline"
+                        className="kc-link-underline inline-flex cursor-pointer items-center gap-1 text-[12.5px] font-semibold text-[#E4C58F] transition-colors hover:text-[#F5F5F5] focus-visible:outline-none"
                       >
-                        Request Inquiry
+                        <span>Request Inquiry</span>
+                        <ArrowUpRight className="kc-btn-arrow h-3.5 w-3.5" aria-hidden="true" />
                       </a>
 
                       <div className="flex items-center gap-3">
@@ -510,10 +542,10 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`WhatsApp inquiry for ${service.title}`}
-                          className="inline-flex items-center gap-1 text-[12px] font-medium text-[#B0B3BA] transition-colors hover:text-[#F5F5F5] focus-visible:outline-none focus-visible:underline"
+                          className="kc-link-underline inline-flex items-center gap-1 text-[12px] font-medium text-[#B0B3BA] transition-colors hover:text-[#F5F5F5] focus-visible:outline-none"
                         >
                           <span>WhatsApp</span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#C9A66B]" aria-hidden="true" />
+                          <ArrowUpRight className="kc-btn-arrow h-3.5 w-3.5 text-[#C9A66B]" aria-hidden="true" />
                         </a>
 
                         <button

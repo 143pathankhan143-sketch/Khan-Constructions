@@ -1,8 +1,22 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check, MapPin, Phone } from 'lucide-react';
-import { CountUp } from '../components/CountUp';
+import {
+  MOTION_DURATION,
+  MOTION_EASE,
+  MOTION_STAGGER,
+  SCROLL_TRIGGERS,
+  getResponsiveDistances,
+  getResponsiveDuration,
+} from '../animations/motionTokens';
+import { AnimatedCounter } from '../components/animations/AnimatedCounter';
+import { RevealHeading } from '../components/animations/RevealHeading';
+import { RevealText } from '../components/animations/RevealText';
 import { BUSINESS_INFO } from '../data/businessInfo';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface AboutSectionProps {
   reducedMotion: boolean;
@@ -33,6 +47,80 @@ const EXECUTION_PILLARS = [
 
 export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => {
   const { ref: sectionRef, isVisible } = useScrollReveal<HTMLElement>(reducedMotion, 0.08);
+  const founderNameRef = useRef<HTMLSpanElement | null>(null);
+  const founderRoleRef = useRef<HTMLParagraphElement | null>(null);
+  const pillarsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (reducedMotion || !sectionRef.current) return;
+
+    const dist = getResponsiveDistances();
+    const ctx = gsap.context(() => {
+      if (founderNameRef.current) {
+        gsap.fromTo(
+          founderNameRef.current,
+          { yPercent: 105, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: getResponsiveDuration(MOTION_DURATION.founderName),
+            delay: 0.16,
+            ease: MOTION_EASE.cinematic,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: founderNameRef.current,
+              start: SCROLL_TRIGGERS.aboutStart,
+              once: true,
+            },
+          },
+        );
+      }
+
+      if (founderRoleRef.current) {
+        gsap.fromTo(
+          founderRoleRef.current,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: getResponsiveDuration(MOTION_DURATION.label),
+            delay: 0.42,
+            ease: MOTION_EASE.soft,
+            clearProps: 'opacity',
+            scrollTrigger: {
+              trigger: founderRoleRef.current,
+              start: SCROLL_TRIGGERS.aboutStart,
+              once: true,
+            },
+          },
+        );
+      }
+
+      const pillarTitles = pillarsRef.current?.querySelectorAll<HTMLElement>(
+        '[data-pillar-title]',
+      );
+      if (pillarTitles && pillarTitles.length > 0) {
+        gsap.fromTo(
+          pillarTitles,
+          { opacity: 0, y: dist.pillarY },
+          {
+            opacity: 1,
+            y: 0,
+            duration: getResponsiveDuration(MOTION_DURATION.pillar),
+            stagger: MOTION_STAGGER.pillars,
+            ease: MOTION_EASE.primary,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: pillarsRef.current,
+              start: 'top 86%',
+              once: true,
+            },
+          },
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [reducedMotion, sectionRef]);
 
   return (
     <section
@@ -78,23 +166,33 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                   <div className="flex items-end justify-between gap-4">
                     <div>
-                      <p className="kc-font-display text-[22px] font-bold leading-tight text-[#F4F1EB]">
-                        {BUSINESS_INFO.owner}
+                      <p className="kc-split-line-mask kc-font-display text-[22px] font-bold leading-tight text-[#F4F1EB]">
+                        <span ref={founderNameRef} className="inline-block">
+                          {BUSINESS_INFO.owner}
+                        </span>
                       </p>
-                      <p className="mt-1 text-[12.5px] font-medium uppercase tracking-[0.14em] text-[#D5AF79]">
+                      <span
+                        aria-hidden="true"
+                        className={`kc-founder-underline mt-1.5 block h-[1.5px] w-16 bg-[#D5AF79] ${
+                          isVisible || reducedMotion ? 'kc-founder-underline--visible' : ''
+                        }`}
+                      />
+                      <p
+                        ref={founderRoleRef}
+                        className="mt-1.5 text-[12.5px] font-medium uppercase tracking-[0.14em] text-[#D5AF79]"
+                      >
                         {BUSINESS_INFO.role}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="kc-font-display text-[26px] font-extrabold leading-none text-[#D5AF79]">
-                        <CountUp
+                        <AnimatedCounter
                           to={30}
                           suffix="+"
                           mode="roll"
-                          easing="easeOut"
-                          duration={2.8}
+                          duration={1.55}
                           delay={0.12}
-                          replayOnHover
+                          replayOnHover={false}
                           reducedMotion={reducedMotion}
                         />
                       </p>
@@ -124,20 +222,41 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
 
           {/* Grounded founder narrative using verified facts only */}
           <div className="lg:col-span-7">
-            <p className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#D5AF79]">
+            <RevealText
+              as="p"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.aboutStart}
+              y={8}
+              duration={MOTION_DURATION.label}
+              className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#D5AF79]"
+            >
               <span aria-hidden="true" className="h-px w-6 bg-[#B88A55]" />
               <span>About {BUSINESS_INFO.company}</span>
-            </p>
+            </RevealText>
 
-            <h2
+            <RevealHeading
+              as="h2"
               id="about-heading"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.aboutStart}
+              duration={MOTION_DURATION.sectionHeading}
+              stagger={MOTION_STAGGER.aboutLines}
+              ease={MOTION_EASE.cinematic}
               className="kc-font-display mt-5 text-[clamp(2rem,4vw,3.3rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#F4F1EB]"
             >
               Built on Experience.{' '}
               <span className="text-[#D5AF79]">Led with Accountability.</span>
-            </h2>
+            </RevealHeading>
 
-            <p className="mt-6 max-w-[620px] text-[15.5px] leading-[1.72] text-[#A5A7AD]">
+            <RevealText
+              as="p"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.aboutStart}
+              y={12}
+              duration={MOTION_DURATION.supporting}
+              delay={0.18}
+              className="mt-6 max-w-[620px] text-[15.5px] leading-[1.72] text-[#A5A7AD]"
+            >
               Headquartered at {BUSINESS_INFO.address}, {BUSINESS_INFO.company} is led
               by construction contractor{' '}
               <span className="font-medium text-[#F4F1EB]">{BUSINESS_INFO.owner}</span>.
@@ -145,23 +264,37 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ reducedMotion }) => 
               {BUSINESS_INFO.completedProjects} completed projects, the firm executes
               residential, commercial, RCC structural, and turnkey works from excavation
               and foundation through final handover.
-            </p>
+            </RevealText>
 
-            <p className="mt-4 max-w-[620px] text-[15px] leading-[1.72] text-[#A5A7AD]">
+            <RevealText
+              as="p"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.aboutStart}
+              y={12}
+              duration={MOTION_DURATION.supporting}
+              delay={0.3}
+              className="mt-4 max-w-[620px] text-[15px] leading-[1.72] text-[#A5A7AD]"
+            >
               {BUSINESS_INFO.company} works closely with property owners, clients,
               architects, and structural engineers—executing strictly to approved
               drawings with disciplined site supervision, coordinated labour and
               subcontractor management, quality checks, and practical safety standards.
-            </p>
+            </RevealText>
 
-            <div className="mt-10 grid gap-x-8 gap-y-6 border-t border-[#303238] pt-8 sm:grid-cols-2">
+            <div
+              ref={pillarsRef}
+              className="mt-10 grid gap-x-8 gap-y-6 border-t border-[#303238] pt-8 sm:grid-cols-2"
+            >
               {EXECUTION_PILLARS.map((pillar) => (
                 <div key={pillar.title} className="flex items-start gap-3">
                   <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border border-[#B88A55]/60 text-[#D5AF79]">
                     <Check className="h-3 w-3" aria-hidden="true" />
                   </span>
                   <div>
-                    <h3 className="kc-font-display text-[15px] font-semibold text-[#F4F1EB]">
+                    <h3
+                      data-pillar-title=""
+                      className="kc-font-display text-[15px] font-semibold text-[#F4F1EB]"
+                    >
                       {pillar.title}
                     </h3>
                     <p className="mt-1 text-[13.5px] leading-relaxed text-[#A5A7AD]">

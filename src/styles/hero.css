@@ -41,11 +41,16 @@
   );
 }
 
-/* Story stage GPU transition */
+/* Story stage GPU transition (fallback when ScrollTrigger text timeline is not driving progress) */
 .kc-stage-item {
   transition:
     opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.kc-stage-item--scrub {
+  transition: none;
   will-change: opacity, transform;
 }
 
@@ -65,6 +70,182 @@
   opacity: 0;
   transform: translate3d(0, 18px, 0);
   pointer-events: none;
+}
+
+/* Descender-safe clipping masks for GSAP SplitText & hero line reveals */
+.kc-split-line-mask,
+.kc-hero-line-mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+/* Lightweight mobile hero stage swap (zero blur, pure opacity + translate3d) */
+@keyframes kcMobileHeroEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.kc-mobile-stage-enter {
+  animation: kcMobileHeroEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Selected Works — Scroll-controlled horizontal left-to-right text color fill */
+.kc-fill-segment {
+  --kc-fill-pct: 100%;
+  --kc-fill-start: #858a94;
+  --kc-fill-end: #f4f1eb;
+  color: var(--kc-fill-end);
+  background-image: linear-gradient(
+    90deg,
+    var(--kc-fill-end) 0%,
+    var(--kc-fill-end) var(--kc-fill-pct),
+    var(--kc-fill-start) var(--kc-fill-pct),
+    var(--kc-fill-start) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.kc-fill-segment--gold {
+  --kc-fill-start: #9a805a;
+  --kc-fill-end: #d5af79;
+}
+
+/* Founder name champagne-gold expanding underline */
+.kc-founder-underline {
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kc-founder-underline--visible {
+  transform: scaleX(1);
+}
+
+/* Navigation — Hover.css inspired Underline From Left (280ms, no vertical shift) */
+.kc-nav-link {
+  position: relative;
+}
+
+.kc-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background-color: #d5af79;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kc-nav-link:hover::after,
+.kc-nav-link:focus-visible::after,
+.kc-nav-link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+/* Secondary text link expanding underline from left */
+.kc-link-underline {
+  position: relative;
+}
+
+.kc-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kc-link-underline:hover::after,
+.kc-link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Subtle icon arrow transitions (Icon Forward / Icon Up) */
+.kc-btn-arrow {
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kc-btn-primary:hover .kc-btn-arrow,
+.kc-btn-primary:focus-visible .kc-btn-arrow,
+.kc-btn-outline:hover .kc-btn-arrow,
+.kc-btn-outline:focus-visible .kc-btn-arrow,
+.kc-link-underline:hover .kc-btn-arrow,
+.kc-link-underline:focus-visible .kc-btn-arrow {
+  transform: translate3d(3px, -3px, 0);
+}
+
+.kc-back-to-top .kc-top-arrow {
+  display: inline-block;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kc-back-to-top:hover .kc-top-arrow,
+.kc-back-to-top:focus-visible .kc-top-arrow {
+  transform: translate3d(0, -3px, 0);
+}
+
+/* Subtle desktop project caption editorial rise */
+@keyframes kcCaptionEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.kc-caption-title-enter {
+  animation: kcCaptionEnter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kc-caption-desc-enter {
+  animation: kcCaptionEnter 460ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-mobile-stage-enter,
+  .kc-caption-title-enter,
+  .kc-caption-desc-enter {
+    animation: none !important;
+  }
+
+  .kc-fill-segment {
+    --kc-fill-pct: 100% !important;
+    background-image: none !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+
+  .kc-founder-underline {
+    transform: scaleX(1) !important;
+    transition: none !important;
+  }
+
+  .kc-nav-link::after,
+  .kc-link-underline::after,
+  .kc-btn-arrow,
+  .kc-top-arrow {
+    transition: none !important;
+  }
 }
 
 /* Subtle horizontal bronze progress track */
@@ -109,7 +290,7 @@
 .kc-btn-primary {
   background-color: #c2955e;
   color: #0d0e12;
-  transition: background-color 220ms ease, transform 220ms ease;
+  transition: background-color 250ms ease, transform 250ms ease;
 }
 
 .kc-btn-primary:hover {
@@ -124,7 +305,7 @@
   border: 1px solid rgba(213, 175, 121, 0.72);
   background-color: rgba(13, 14, 18, 0.42);
   color: #f4f1eb;
-  transition: border-color 220ms ease, background-color 220ms ease, color 220ms ease;
+  transition: border-color 250ms ease, background-color 250ms ease, color 250ms ease;
 }
 
 .kc-btn-outline:hover {
@@ -247,6 +428,14 @@
 
 /* Hover-to-flip only on true pointer/hover devices (never breaks mobile tap) */
 @media (hover: hover) and (pointer: fine) {
+  .kc-service-front-title {
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kc-flip-scene:hover .kc-service-front-title {
+    transform: translate3d(0, -4px, 0);
+  }
+
   .kc-flip-scene:hover .kc-flip-card,
   .kc-flip-scene:focus-within .kc-flip-card {
     transform: rotateY(180deg);

@@ -8,7 +8,14 @@ import 'yet-another-react-lightbox/styles.css';
 import 'yet-another-react-lightbox/plugins/captions.css';
 import 'yet-another-react-lightbox/plugins/counter.css';
 import { CircularGallery, type GalleryItem } from '../components/CircularGallery';
-import { CountUp } from '../components/CountUp';
+import {
+  MOTION_DURATION,
+  SCROLL_TRIGGERS,
+  getResponsiveDistances,
+} from '../animations/motionTokens';
+import { AnimatedCounter } from '../components/animations/AnimatedCounter';
+import { RevealText } from '../components/animations/RevealText';
+import { ScrollFillText } from '../components/animations/ScrollFillText';
 import {
   PORTFOLIO_CATEGORIES,
   PORTFOLIO_ITEMS,
@@ -42,6 +49,7 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   const { ref: sectionRef, isVisible } = useScrollReveal<HTMLElement>(reducedMotion, 0.06);
+  const dist = getResponsiveDistances();
 
   // Detect WebGL2 client-side only so SSR & initial hydration match deterministically
   useEffect(() => {
@@ -136,32 +144,58 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
           }`}
         >
           <div className="max-w-[660px]">
-            <p className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#D5AF79]">
+            <RevealText
+              as="p"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.projectsFillStart}
+              y={8}
+              duration={MOTION_DURATION.label}
+              className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#D5AF79]"
+            >
               <span aria-hidden="true" className="h-px w-6 bg-[#B88A55]" />
               <span>Selected Works</span>
-            </p>
-            <h2
+            </RevealText>
+            <ScrollFillText
+              as="h2"
               id="projects-heading"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.projectsFillStart}
+              end={SCROLL_TRIGGERS.projectsFillEnd}
               className="kc-font-display mt-5 text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#F4F1EB]"
             >
-              <CountUp
-                to={100}
-                suffix="+"
-                mode="count"
-                easing="easeOut"
-                duration={3.0}
-                reducedMotion={reducedMotion}
-              />{' '}
-              Completed Projects.{' '}
-              <span className="text-[#D5AF79]">Decades of Trust.</span>
-            </h2>
+              <span
+                data-fill-solid=""
+                data-fill-start="#858A94"
+                data-fill-end="#F4F1EB"
+                className="tabular-nums text-[#F4F1EB]"
+              >
+                100+
+              </span>{' '}
+              <span data-fill-segment="" className="kc-fill-segment">
+                Completed Projects.
+              </span>{' '}
+              <span
+                data-fill-segment=""
+                className="kc-fill-segment kc-fill-segment--gold"
+              >
+                Decades of Trust.
+              </span>
+            </ScrollFillText>
           </div>
 
           <div className="flex flex-col items-start gap-3 lg:items-end">
-            <p className="max-w-[420px] text-[14.5px] leading-relaxed text-[#A5A7AD] lg:text-right">
+            <RevealText
+              as="p"
+              reducedMotion={reducedMotion}
+              start={SCROLL_TRIGGERS.projectsFillStart}
+              y={dist.supportingY}
+              duration={MOTION_DURATION.supporting}
+              delay={0.08}
+              className="max-w-[420px] text-[14.5px] leading-relaxed text-[#A5A7AD] lg:text-right"
+            >
               Authentic site photographs covering completed residences, RCC structure,
               and finishing works.
-            </p>
+            </RevealText>
             <a
               href="#contact"
               onClick={(e) => {
@@ -171,7 +205,7 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
               className="kc-btn-outline inline-flex cursor-pointer items-center gap-2 rounded-[2px] px-5 py-2.5 text-[13.5px] font-medium"
             >
               <span>Discuss a Similar Project</span>
-              <ArrowUpRight className="h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
+              <ArrowUpRight className="kc-btn-arrow h-4 w-4 text-[#D5AF79]" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -180,14 +214,13 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
         <div className="mt-12 grid grid-cols-1 gap-px border border-[#303238] bg-[#303238] sm:grid-cols-3">
           <div className="bg-[#15171C] px-6 py-7">
             <p className="kc-font-display text-[clamp(2rem,3vw,2.6rem)] font-bold leading-none text-[#D5AF79]">
-              <CountUp
+              <AnimatedCounter
                 to={30}
                 suffix="+ Years"
                 mode="roll"
-                easing="easeOut"
-                duration={2.9}
-                delay={0.08}
-                replayOnHover
+                duration={1.55}
+                delay={0.06}
+                replayOnHover={false}
                 reducedMotion={reducedMotion}
               />
             </p>
@@ -197,14 +230,13 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
           </div>
           <div className="bg-[#15171C] px-6 py-7">
             <p className="kc-font-display text-[clamp(2rem,3vw,2.6rem)] font-bold leading-none text-[#F4F1EB]">
-              <CountUp
+              <AnimatedCounter
                 to={100}
                 suffix="+"
                 mode="roll"
-                easing="easeOut"
-                duration={3.3}
-                delay={0.22}
-                replayOnHover
+                duration={1.75}
+                delay={0.14}
+                replayOnHover={false}
                 reducedMotion={reducedMotion}
               />
             </p>
@@ -299,16 +331,27 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
 
             {/* Borderless, button-free caption for the active slide */}
             {activeItem && (
-              <div className="mx-auto mt-3 max-w-[680px] px-4 text-center sm:px-6">
+              <div
+                key={activeItem.id}
+                className="mx-auto mt-3 max-w-[680px] px-4 text-center sm:px-6"
+              >
                 <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#D5AF79]">
                   {activeItem.badgeLabel} ·{' '}
                   {String(activeSlideIndex + 1).padStart(2, '0')} /{' '}
                   {String(visibleItems.length).padStart(2, '0')}
                 </p>
-                <h3 className="kc-font-display mt-1.5 text-[18px] font-semibold text-[#F4F1EB]">
+                <h3
+                  className={`kc-font-display mt-1.5 text-[18px] font-semibold text-[#F4F1EB] ${
+                    reducedMotion ? '' : 'kc-caption-title-enter'
+                  }`}
+                >
                   {activeItem.title}
                 </h3>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-[#A5A7AD]">
+                <p
+                  className={`mt-1 text-[13.5px] leading-relaxed text-[#A5A7AD] ${
+                    reducedMotion ? '' : 'kc-caption-desc-enter'
+                  }`}
+                >
                   {activeItem.caption}
                 </p>
               </div>
@@ -353,7 +396,7 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
                       </span>
                     </div>
                     <div className="flex flex-1 flex-col p-5">
-                      <h3 className="kc-font-display text-[16px] font-semibold leading-snug text-[#F4F1EB]">
+                      <h3 className="kc-font-display text-[16px] font-semibold leading-snug text-[#F4F1EB] transition-transform duration-300 ease-out lg:group-hover:-translate-y-[3px]">
                         {item.title}
                       </h3>
                       <p className="mt-2 text-[13px] leading-relaxed text-[#A5A7AD]">
